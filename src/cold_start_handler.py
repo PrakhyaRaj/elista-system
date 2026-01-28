@@ -44,16 +44,18 @@ class ColdStartHandler:
         train_path = processed_dir / 'train.csv'
         if train_path.exists():
             self.train_df = pd.read_csv(train_path)
+            logger.info(f"Loaded {len(self.train_df)} training samples")
         
         # Load item features
         item_feat_path = intermediate_dir / 'item_features.csv'
         if item_feat_path.exists():
             self.item_features = pd.read_csv(item_feat_path)
+            logger.info(f"Loaded item features for {len(self.item_features)} items")
         
-        # Load metadata
-        metadata_path = processed_dir / 'metadata.csv'
-        if metadata_path.exists():
-            self.metadata = pd.read_csv(metadata_path)
+        # SKIP metadata - 2GB file, not needed for cold-start
+        # GUI loads it separately for display
+        self.metadata = None
+        logger.info("Skipped metadata (loaded separately by GUI)")
     
     def is_new_user(self, user_id: str) -> bool:
         """Check if user is new (has fewer than threshold interactions)"""
@@ -88,12 +90,14 @@ class ColdStartHandler:
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='s', errors='coerce')
             df = df[df['timestamp'] >= cutoff_date]
         
-        # Filter by category if specified
+        # Filter by category if specified (skip if metadata not loaded)
         if category is not None and self.metadata is not None:
             category_items = self.metadata[
                 self.metadata['category'] == category
             ]['item_id'].tolist()
             df = df[df['item_id'].isin(category_items)]
+        elif category is not None:
+            logger.warning(f"Category filter '{category}' requested but metadata not loaded")
         
         # Merge with item features to get popularity scores
         popular_items = self.item_features.copy()
@@ -223,8 +227,13 @@ class ColdStartHandler:
         # This would use content-based model to find similar items
         # Then target users who interacted with those items
         
-        if self.train_df is None or self.metadata is None:
+        if self.train_df is None:
             return []
+        
+        # If no metadata, fall back to active users
+        if self.metadata is None:
+            logger.warning("Metadata not loaded, using active user targeting")
+            return self._active_user_targeting(n)
         
         # Get item category
         item_cat = self.metadata[
@@ -281,16 +290,14 @@ class ColdStartHandler:
         return recommendations
     
     def get_item_info(self, item_id: str) -> Dict:
-        """Get item information"""
-        if self.metadata is None:
-            return {'item_id': item_id}
+        """Get item information (basic - full metadata loaded by GUI)"""
+        # Return minimal info - GUI has full metadata for display
+        if self.item_features is not None:
+            item_feat = self.item_features[self.item_features['item_id'] == item_id]
+            if len(item_feat) > 0:
+                return item_feat.iloc[0].to_dict()
         
-        item_data = self.metadata[self.metadata['item_id'] == item_id]
-        
-        if len(item_data) == 0:
-            return {'item_id': item_id}
-        
-        return item_data.iloc[0].to_dict()
+        return {'item_id': item_id}
     
     def hybrid_cold_start_recommendation(self, user_id: str = None, 
                                         item_id: str = None,

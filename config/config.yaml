@@ -7,58 +7,32 @@ data:
   intermediate_dir: "data/intermediate"
   images_dir: "data/raw/images"
   
-  # Active dataset selection
-  active_dataset: "electronics"  # Options: "electronics" or "books"
+  # Active dataset
+  active_dataset: "electronics"
   
-  # Dataset configurations
-  datasets:
-    electronics:
-      reviews_file: "Electronics.csv"
-      metadata_file: "Electronics_5.json.gz"
-      category: "Electronics"
-      description: "Amazon Electronics Reviews"
-      expected_sparsity: 99.85
-      min_user_interactions: 15
-      min_item_interactions: 10
-      advantages:
-        - "Domain-specific to electronics/tech products"
-        - "Matches original project scope"
-        - "Good for visual similarity (product images)"
-        - "Real-world sparsity challenges"
-      disadvantages:
-        - "Very high sparsity (99.85%)"
-        - "Lower precision metrics (<10%)"
-        - "Limited metadata in some products"
-      expected_metrics:
-        precision_at_10: "20-35"
-        recall_at_10: "10-20"
-        ndcg_at_10: "0.40-0.55"
-        hit_rate_at_10: "70-85"
-    
-    books:
-      reviews_file: "Books.csv"
-      metadata_file: "Books_5.json.gz"
-      category: "Books"
-      description: "Amazon Books Reviews"
-      expected_sparsity: 98.5
-      min_user_interactions: 20
-      min_item_interactions: 50
-      advantages:
-        - "Much denser interactions (98.5% sparsity)"
-        - "Higher precision metrics (40-55%)"
-        - "Rich text metadata (titles, descriptions)"
-        - "Better for content-based filtering"
-        - "Proven research benchmarks"
-      disadvantages:
-        - "Less visual features (book covers)"
-        - "Different domain from electronics"
-        - "Larger dataset size (~2GB)"
-        - "Longer processing time"
-      expected_metrics:
-        precision_at_10: "40-55"
-        recall_at_10: "20-30"
-        ndcg_at_10: "0.55-0.70"
-        hit_rate_at_10: "70-85"
+  # Dataset configuration
+  dataset:
+    reviews_file: "Electronics.csv"
+    metadata_file: "Electronics_5.json.gz"
+    category: "Electronics"
+    description: "Amazon Electronics Reviews"
+    expected_sparsity: 99.85
+    min_user_interactions: 15
+    min_item_interactions: 10
+    advantages:
+      - "Domain-specific to electronics/tech products"
+      - "Matches original project scope"
+      - "Good for visual similarity (product images)"
+      - "Real-world sparsity challenges"
+    disadvantages:
+      - "Very high sparsity (99.85%)"
+      - "Lower precision metrics (<10%)"
+      - "Limited metadata in some products"
+    expected_metrics:
+      precision_at_10: "20-35"
+      recall_at_10: "10-20"
+      ndcg_at_10: "0.40-0.55"
+      hit_rate_at_10: "70-85"
 
 # Model Paths
 models:

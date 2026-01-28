@@ -138,11 +138,6 @@ st.markdown("""
         color: white;
     }
     
-    .books-badge {
-        background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-        color: white;
-    }
-    
     /* Stats */
     .stat-box {
         background: white;
@@ -180,33 +175,17 @@ def load_config():
 
 
 @st.cache_resource
-def initialize_models(dataset):
-    """Initialize recommendation models for specific dataset"""
+@st.cache_resource(show_spinner=False, max_entries=1)
+def initialize_models(_config_path='config/config.yaml'):
+    """Initialize recommendation models - cached globally"""
     try:
-        # Update model paths to use dataset-specific folders
-        config_path = Path('config/config.yaml')
-        with open(config_path, 'r') as f:
-            config = yaml.safe_load(f)
-        
-        # Override model paths for dataset-specific models
-        config['models']['collaborative_model'] = f"models/saved_models/{dataset}/collaborative_model.pkl"
-        config['models']['content_model'] = f"models/saved_models/{dataset}/content_model.pkl"
-        config['models']['visual_model'] = f"models/saved_models/{dataset}/visual_model.pkl"
-        
-        # Save temporary config
-        temp_config_path = Path(f'config/temp_config_{dataset}.yaml')
-        with open(temp_config_path, 'w') as f:
-            yaml.dump(config, f)
-        
-        ensemble = HybridEnsemble(config_path=str(temp_config_path))
-        cold_start = ColdStartHandler(config_path=str(temp_config_path))
-        
-        # Clean up temp config
-        temp_config_path.unlink(missing_ok=True)
-        
+        ensemble = HybridEnsemble(config_path=_config_path)
+        cold_start = ColdStartHandler(config_path=_config_path)
         return ensemble, cold_start
     except Exception as e:
-        st.error(f"⚠️ Models not loaded for {dataset}: {e}")
+        st.error(f"⚠️ Models not loaded: {e}")
+        import traceback
+        st.error(traceback.format_exc())
         return None, None
 
 
@@ -302,27 +281,14 @@ def main():
         """, unsafe_allow_html=True)
         st.markdown("---")
         
-        # Dataset Selector
-        st.subheader("📊 Dataset Selection")
+        # Dataset Information
+        st.subheader("📊 Dataset Information")
         
-        available_datasets = list(config['data']['datasets'].keys())
         active_dataset = config['data'].get('active_dataset', 'electronics')
-        
-        dataset_display_names = {
-            'electronics': '⚡ Electronics',
-            'books': '📚 Books'
-        }
-        
-        selected_dataset = st.selectbox(
-            "Active Dataset",
-            available_datasets,
-            index=available_datasets.index(active_dataset),
-            format_func=lambda x: dataset_display_names.get(x, x.title()),
-            help="Switch between datasets - models will reload automatically"
-        )
+        selected_dataset = active_dataset
         
         # Dataset info
-        dataset_info = config['data']['datasets'][selected_dataset]
+        dataset_info = config['data']['dataset']
         
         with st.expander("ℹ️ Dataset Information", expanded=False):
             st.write(f"**Category:** {dataset_info['category']}")
@@ -339,7 +305,7 @@ def main():
                 st.write(f"• {dis}")
         
         # Show active dataset
-        st.markdown(f"**Current:** {dataset_display_names[selected_dataset]}")
+        st.markdown(f"**Current Dataset:** ⚡ Electronics")
         
         st.markdown("---")
         
@@ -351,14 +317,14 @@ def main():
                 "📊 EDA & Statistics",
                 "📈 Performance Metrics",
                 "👤 Recommendations",
-                "🔍 Search & Similar",
-                "⚙️ Settings"
+                "🔍 Search & Similar"
             ],
             label_visibility="collapsed"
         )
     
     # Initialize models for selected dataset (after dataset selection)
-    ensemble, cold_start = initialize_models(selected_dataset)
+    with st.spinner('Initializing AI models...'):
+        ensemble, cold_start = initialize_models()
     
     # Page routing
     if page == "🏠 Dashboard":
@@ -371,8 +337,6 @@ def main():
         show_recommendations_page(ensemble, cold_start, config, selected_dataset)
     elif page == "🔍 Search & Similar":
         show_search_page(ensemble, config, selected_dataset)
-    elif page == "⚙️ Settings":
-        show_settings_page(ensemble, config, selected_dataset)
 
 
 def show_dashboard(config, selected_dataset):
@@ -929,10 +893,10 @@ def show_eda_page(config, selected_dataset):
     st.markdown("### 📈 Interactive Visualizations")
     
     viz_files = {
-        'interaction_dist': f"results/interaction_dist_{selected_dataset}.html",
-        'activity': f"results/activity_{selected_dataset}.html",
-        'cold_start': f"results/cold_start_{selected_dataset}.html",
-        'sparsity': f"results/sparsity_{selected_dataset}.html"
+        'interaction_dist': "results/interaction_dist_electronics.html",
+        'activity': "results/activity_electronics.html",
+        'cold_start': "results/cold_start_electronics.html",
+        'sparsity': "results/sparsity_electronics.html"
     }
     
     tabs = st.tabs(["Interactions", "Activity", "Cold-Start", "Sparsity"])
@@ -991,7 +955,7 @@ def show_performance_page(config, selected_dataset):
         - Save models to `models/saved_models/{selected_dataset}/`
         - Generate evaluation metrics
         
-        **Training time:** ~15-30 minutes for Books, ~5-10 minutes for Electronics
+        **Training time:** ~5-10 minutes (depends on hardware)
         """)
         return
     
@@ -1330,199 +1294,310 @@ def show_performance_page(config, selected_dataset):
     
 
 def show_recommendations_page(ensemble, cold_start, config, selected_dataset):
-    """User Recommendations Page"""
+    """User Recommendations Page - Simplified"""
+    from gui.simple_recommendations import display_product_card
     
     st.markdown(f"## 👤 Personalized Recommendations ({selected_dataset.title()})")
     
     if ensemble is None:
-        st.error("⚠️ Models not loaded. Train models first.")
+        st.error("⚠️ Models not loaded")
+        return
+    
+    # Load metadata
+    @st.cache_data(show_spinner=False)
+    def load_metadata(_force_refresh=None):
+        try:
+            metadata = pd.read_csv('data/processed/metadata.csv', low_memory=False)
+            # Deduplicate (4.7M rows -> 27K unique items)
+            metadata = metadata.drop_duplicates(subset=['item_id'], keep='first')
+            
+            # Drop old category column to avoid merge conflicts
+            metadata = metadata.drop(columns=['category'], errors='ignore')
+            
+            # Load comprehensive metadata with 98% image coverage!
+            try:
+                metadata_images = pd.read_csv('data/processed/metadata_images.csv')
+                metadata = metadata.merge(
+                    metadata_images[['asin', 'title', 'imUrl', 'category']],
+                    left_on='item_id',
+                    right_on='asin',
+                    how='left'
+                )
+                metadata['product_title'] = metadata['title'].fillna(metadata.get('product_name', ''))
+                metadata['image'] = metadata['imUrl'].fillna('')
+                # Use category from metadata_images, fallback to Electronics
+                metadata['category'] = metadata['category'].fillna('Electronics')
+                metadata = metadata.drop(columns=['asin', 'title', 'imUrl'], errors='ignore')
+                
+                # Also keep 'title' column for display_product_card
+                metadata['title'] = metadata['product_title']
+            except FileNotFoundError:
+                # Fallback
+                if 'title' not in metadata.columns and 'summary' in metadata.columns:
+                    metadata['title'] = metadata['summary']
+                if 'title' not in metadata.columns:
+                    metadata['title'] = metadata['item_id']
+                metadata['category'] = 'Electronics'
+            return metadata
+        except Exception as e:
+            st.error(f"Error: {e}")
+            return None
+    
+    metadata = load_metadata(_force_refresh='v5_with_categories')
+    if metadata is None:
         return
     
     # User input
-    user_id = st.text_input("Enter User ID", placeholder="e.g., A1B2C3D4...")
-    n_recs = st.slider("Number of Recommendations", 5, 20, 10)
+    user_id = st.text_input("Enter User ID:", placeholder="e.g., A2SUAM1J3GNN3B")
+    n_recs = st.slider("Number of recommendations:", 5, 20, 10)
     
     if st.button("Get Recommendations", type="primary"):
         if user_id:
-            with st.spinner("Generating recommendations..."):
+            with st.spinner("Generating personalized recommendations..."):
                 try:
                     recommendations = ensemble.recommend(user_id, n=n_recs)
                     
-                    if recommendations:
-                        st.success(f"✅ Generated {len(recommendations)} recommendations")
+                    if recommendations and len(recommendations) > 0:
+                        st.success(f"✅ Generated {len(recommendations)} personalized recommendations")
+                        st.info("**Strategy:** Hybrid ensemble combining collaborative filtering, content-based, and popularity signals")
+                        st.markdown("---")
                         
                         for i, rec in enumerate(recommendations, 1):
-                            # Handle both dict and tuple formats
-                            if isinstance(rec, dict):
-                                item_id = rec.get('item_id', 'Unknown')
-                                score = rec.get('score', 0)
-                                explanations = rec.get('explanations', [])
-                                explanation_text = '; '.join(explanations) if explanations else 'Based on your preferences'
-                            else:
-                                # Legacy tuple format
-                                item_id, score = rec[:2]
-                                explanation_text = rec[2] if len(rec) > 2 else 'Based on your preferences'
+                            item_id = rec.get('item_id', 'Unknown')
+                            score = rec.get('score', 0)
+                            sources = rec.get('sources', [])
+                            explanations = rec.get('explanations', [])
                             
-                            st.markdown(f"""
-                            <div class="recommendation-card">
-                                <h4>#{i} - Item: {item_id}</h4>
-                                <span class="score-badge">Confidence: {score:.2%}</span>
-                                <div class="explanation-text">
-                                    <b>Why this recommendation:</b><br>
-                                    {explanation_text}
-                                </div>
-                            </div>
-                            """, unsafe_allow_html=True)
+                            # Build explanation
+                            if explanations:
+                                reason = explanations[0]
+                            elif sources:
+                                reason = f"Recommended by: {', '.join(sources)}"
+                            else:
+                                reason = "Based on your preferences and browsing history"
+                            
+                            display_product_card(
+                                item_id, metadata, score=score,
+                                reason=reason, rank=i
+                            )
                     else:
-                        st.warning("No recommendations available for this user.")
+                        st.warning("No recommendations found for this user")
                 except Exception as e:
                     st.error(f"Error: {e}")
+                    import traceback
+                    st.code(traceback.format_exc())
         else:
             st.warning("Please enter a User ID")
 
 
 def show_search_page(ensemble, config, selected_dataset):
-    """Search and Similar Items Page"""
+    """Search & Similar Items - Simplified Version"""
+    from gui.simple_recommendations import (
+        display_product_card, content_based_recommend, 
+        popular_recommend, category_recommend
+    )
     
     st.markdown(f"## 🔍 Search & Similar Items ({selected_dataset.title()})")
+    st.write("**Hybrid Recommendation: Product-Based | Category-Based | Cold-Start (Popularity + Demographics)**")
     
     if ensemble is None:
-        st.error("⚠️ Models not loaded.")
+        st.error("⚠️ Models not loaded")
         return
     
-    # Search methods
-    st.markdown("### 🔎 Search Methods")
-    search_method = st.radio("Choose search method:", ["Item ID", "Similar Items", "User Recommendations"])
-    
-    if search_method == "Item ID":
-        st.markdown("#### Search by Item ID")
-        item_id = st.text_input("Enter Item ID", placeholder="e.g., B000063W82")
-        
-        if item_id and st.button("Get Item Details"):
+    # Load data
+    @st.cache_data(show_spinner=False)
+    def load_data(_force_refresh=None):
+        try:
+            metadata = pd.read_csv('data/processed/metadata.csv', low_memory=False)
+            train_df = pd.read_csv('data/processed/train.csv')
+            
+            # CRITICAL: Deduplicate metadata (4.7M rows -> 27K unique items)
+            original_count = len(metadata)
+            metadata = metadata.drop_duplicates(subset=['item_id'], keep='first')
+            st.write(f"✓ Loaded {len(metadata)} unique products (deduplicated from {original_count:,} rows)")
+            
+            # Drop old category column to avoid merge conflicts
+            metadata = metadata.drop(columns=['category'], errors='ignore')
+            
+            # Load comprehensive metadata with 98% image coverage!
             try:
-                # Load metadata
-                metadata = pd.read_csv('data/processed/metadata.csv')
-                item_data = metadata[metadata['item_id'] == item_id]
+                metadata_images = pd.read_csv('data/processed/metadata_images.csv')
+                # Merge with main metadata by matching asin to item_id
+                metadata = metadata.merge(
+                    metadata_images[['asin', 'title', 'imUrl', 'category']],
+                    left_on='item_id',
+                    right_on='asin',
+                    how='left',
+                    suffixes=('', '_new')
+                )
+                # Use new title and image if available
+                metadata['product_title'] = metadata['title'].fillna(metadata.get('product_name', metadata['item_id']))
+                metadata['image'] = metadata['imUrl'].fillna('')  # Changed from image_url to image
+                metadata['title'] = metadata['product_title']  # Create 'title' column for display
+                # Use category from metadata_images, fallback to Electronics
+                metadata['category'] = metadata['category'].fillna('Electronics')
+                metadata = metadata.drop(columns=['asin', 'imUrl'], errors='ignore')
                 
-                if len(item_data) > 0:
-                    item = item_data.iloc[0]
-                    
-                    col1, col2 = st.columns([1, 2])
-                    
-                    with col1:
-                        st.markdown("##### 📦 Item Details")
-                        st.write(f"**ID:** {item_id}")
-                        st.write(f"**Title:** {item.get('title', 'N/A')}")
-                        st.write(f"**Category:** {item.get('category', 'N/A')}")
-                        if 'price' in item and pd.notna(item['price']):
-                            st.write(f"**Price:** ${item['price']:.2f}")
-                    
-                    with col2:
-                        st.markdown("##### 🔗 Similar Items")
-                        if ensemble.content_model and hasattr(ensemble.content_model, 'get_similar_items'):
-                            similar = ensemble.content_model.get_similar_items(item_id, n=5)
-                            if similar:
-                                for i, (sim_id, score) in enumerate(similar, 1):
-                                    st.write(f"{i}. {sim_id} (similarity: {score:.3f})")
-                            else:
-                                st.info("No similar items found")
-                        else:
-                            st.info("Similarity search not available")
+                image_count = metadata['image'].notna().sum()
+                st.write(f"📷 Products with images: {image_count:,} ({100*image_count/len(metadata):.1f}%)") 
+            except FileNotFoundError:
+                st.warning("⚠️ metadata_images.csv not found, using existing titles")
+                # Fallback to original logic
+                if 'summary' in metadata.columns:
+                    metadata['title'] = metadata['summary']
+                elif 'product_name' in metadata.columns:
+                    metadata['title'] = metadata['product_name']
                 else:
-                    st.error(f"Item ID '{item_id}' not found in database")
-            except Exception as e:
-                st.error(f"Error searching for item: {str(e)}")
+                    metadata['title'] = metadata['item_id']
+                
+                metadata['product_title'] = metadata['title']
+                metadata['image'] = ''
+                metadata['category'] = 'Electronics'
+            return metadata, train_df
+        except Exception as e:
+            st.error(f"Error loading data: {e}")
+            return None, None
     
-    elif search_method == "Similar Items":
-        st.markdown("#### Find Similar Items")
-        item_id = st.text_input("Enter Item ID to find similar", placeholder="e.g., B000063W82")
-        n_similar = st.slider("Number of similar items", 5, 20, 10)
+    metadata, train_df = load_data(_force_refresh='v5_with_categories')
+    
+    if metadata is None or train_df is None:
+        return
+    
+    # Choose recommendation type
+    option = st.radio(
+        "**Choose recommendation type:**",
+        ("🔍 Product-Based", "📁 Category-Based", "🔥 Cold-Start (Popular)")
+    )
+    
+    # ========== PRODUCT-BASED ==========
+    if option == "🔍 Product-Based":
+        st.markdown("### Find Similar Products")
+        st.write("Select a product to find similar items based on content features")
         
-        if item_id and st.button("Find Similar"):
-            try:
-                if ensemble.content_model and hasattr(ensemble.content_model, 'get_similar_items'):
-                    similar_items = ensemble.content_model.get_similar_items(item_id, n=n_similar)
-                    
-                    if similar_items:
-                        st.success(f"Found {len(similar_items)} similar items")
+        # Search and select product
+        search = st.text_input("🔎 Search products", placeholder="Type to search...")
+        
+        if search:
+            filtered = metadata[metadata['title'].str.contains(search, case=False, na=False)]
+            options = filtered['title'].head(50).tolist()
+        else:
+            options = metadata['title'].head(50).tolist()
+        
+        if options:
+            selected_title = st.selectbox("Select a product:", options)
+            product_id = metadata[metadata['title'] == selected_title].iloc[0]['item_id']
+            
+            # Show selected product
+            st.markdown("#### 📦 Selected Product")
+            display_product_card(product_id, metadata)
+            
+            # Get similar products
+            n_similar = st.slider("Number of similar products:", 3, 15, 5)
+            
+            if st.button("Find Similar Products", type="primary"):
+                with st.spinner("Finding similar products..."):
+                    try:
+                        similar_items, strategy = content_based_recommend(
+                            product_id, ensemble.content_model, metadata, n_similar
+                        )
                         
-                        # Load metadata for display
-                        metadata = pd.read_csv('data/processed/metadata.csv')
-                        
-                        for i, (sim_id, score) in enumerate(similar_items, 1):
-                            item_data = metadata[metadata['item_id'] == sim_id]
+                        if similar_items:
+                            st.success(f"✅ Found {len(similar_items)} similar products")
+                            st.info(f"**Strategy:** {strategy}")
+                            st.markdown("---")
                             
-                            with st.expander(f"#{i} - {sim_id} (Similarity: {score:.3f})"):
-                                if len(item_data) > 0:
-                                    item = item_data.iloc[0]
-                                    st.write(f"**Title:** {item.get('title', 'N/A')}")
-                                    st.write(f"**Category:** {item.get('category', 'N/A')}")
-                                else:
-                                    st.write("Metadata not available")
-                    else:
-                        st.warning("No similar items found")
-                else:
-                    st.error("Content-based model not available for similarity search")
-            except Exception as e:
-                st.error(f"Error finding similar items: {str(e)}")
+                            for i, (item_id, score, reason) in enumerate(similar_items, 1):
+                                display_product_card(
+                                    item_id, metadata, score=score,
+                                    reason=reason,
+                                    rank=i
+                                )
+                        else:
+                            st.warning("No similar products found")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
     
-    else:  # User Recommendations
-        st.markdown("#### Get User Recommendations")
-        user_id = st.text_input("Enter User ID", placeholder="e.g., A2SUAM1J3GNN3B")
-        n_recs = st.slider("Number of recommendations", 5, 20, 10)
+    # ========== CATEGORY-BASED ==========
+    elif option == "📁 Category-Based":
+        st.markdown("### Browse by Category")
+        st.write("Discover popular products in specific categories")
         
-        if user_id and st.button("Get Recommendations"):
-            try:
-                recommendations = ensemble.recommend(user_id, n=n_recs)
-                
-                if recommendations:
-                    st.success(f"Generated {len(recommendations)} recommendations")
-                    
-                    # Load metadata
-                    metadata = pd.read_csv('data/processed/metadata.csv')
-                    
-                    for i, rec in enumerate(recommendations, 1):
-                        item_id = rec['item_id']
-                        score = rec['score']
-                        sources = ', '.join(rec.get('explanations', ['ensemble']))
+        categories = sorted(metadata['category'].dropna().unique())
+        
+        if categories:
+            category = st.selectbox("Select category:", categories)
+            n_recs = 10  # Fixed at 10 products
+            
+            if st.button("Get Recommendations", type="primary"):
+                with st.spinner(f"Finding popular products in {category}..."):
+                    try:
+                        items, reason, details = category_recommend(
+                            category, train_df, metadata, n_recs
+                        )
                         
-                        item_data = metadata[metadata['item_id'] == item_id]
+                        if items:
+                            st.success(f"✅ Found {len(items)} products in {category}")
+                            st.info(f"**Strategy:** {reason}")
+                            st.markdown("---")
+                            
+                            for i, (item_id, score) in enumerate(items, 1):
+                                item_details = details[details['item_id'] == item_id].iloc[0]
+                                display_product_card(
+                                    item_id, metadata, score=score,
+                                    reason=f"⭐ {item_details['avg_rating']:.2f} rating | 📊 {int(item_details['review_count'])} reviews",
+                                    rank=i
+                                )
+                        else:
+                            st.warning(f"No products found in {category}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+    
+    # ========== COLD-START (POPULAR + DEMOGRAPHICS) ==========
+    else:
+        st.markdown("### Cold-Start Recommendations")
+        st.write("**For new users:** Combines popularity + demographics (reviews, ratings)")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("##### 🎯 Demographic Filters")
+            categories = ['All'] + sorted(metadata['category'].dropna().unique().tolist())
+            category = st.selectbox("Category:", categories)
+            min_reviews = st.number_input("Min reviews (demographic):", 0, 100, 5)
+            min_rating = st.slider("Min rating (demographic):", 0.0, 5.0, 3.5, 0.5)
+        
+        with col2:
+            st.markdown("##### ⚙️ Scoring Weights")
+            n_recs = st.slider("Number of products:", 5, 30, 10)
+            popularity_weight = st.slider("Popularity weight:", 0.0, 1.0, 0.6, 0.1)
+            rating_weight = 1.0 - popularity_weight
+            st.write(f"Rating weight: {rating_weight:.1f}")
+        
+        if st.button("Get Popular Products", type="primary"):
+            with st.spinner("Finding popular products with demographics..."):
+                try:
+                    items, strategy, details = popular_recommend(
+                        train_df, metadata, n_recs, 
+                        category if category != 'All' else None,
+                        min_reviews, min_rating,
+                        popularity_weight, rating_weight
+                    )
+                    
+                    if items:
+                        st.success(f"✅ Found {len(items)} popular products")
+                        st.info(f"**Strategy:** {strategy}")
+                        st.markdown("---")
                         
-                        with st.expander(f"#{i} - {item_id} (Score: {score:.3f})"):
-                            st.write(f"**Sources:** {sources}")
-                            if len(item_data) > 0:
-                                item = item_data.iloc[0]
-                                st.write(f"**Title:** {item.get('title', 'N/A')}")
-                                st.write(f"**Category:** {item.get('category', 'N/A')}")
-                            else:
-                                st.write("Metadata not available")
-                else:
-                    st.warning("No recommendations generated")
-            except Exception as e:
-                st.error(f"Error generating recommendations: {str(e)}")
-
-
-def show_settings_page(ensemble, config, selected_dataset):
-    """Settings and Configuration Page"""
-    
-    st.markdown(f"## ⚙️ System Settings ({selected_dataset.title()})")
-    
-    st.markdown("### 🎚️ Model Weights")
-    
-    col1, col2, col3 = st.columns(3)
-    
-    with col1:
-        collab_weight = st.slider("Collaborative", 0.0, 1.0, 0.4, 0.05)
-    with col2:
-        content_weight = st.slider("Content-Based", 0.0, 1.0, 0.35, 0.05)
-    with col3:
-        visual_weight = st.slider("Visual", 0.0, 1.0, 0.25, 0.05)
-    
-    total = collab_weight + content_weight + visual_weight
-    st.info(f"Total Weight: {total:.2f} (should be ≈ 1.0)")
-    
-    if st.button("Apply Settings"):
-        st.success("✅ Settings updated!")
+                        for i, (item_id, score, reason) in enumerate(items, 1):
+                            display_product_card(
+                                item_id, metadata, score=score,
+                                reason=reason,
+                                rank=i
+                            )
+                    else:
+                        st.warning("No products match your criteria")
+                except Exception as e:
+                    st.error(f"Error: {e}")
 
 
 if __name__ == "__main__":

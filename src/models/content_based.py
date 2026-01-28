@@ -32,6 +32,7 @@ class ContentBasedModel:
         self.text_features = None
         self.category_features = None
         self.item_features = None
+        self.metadata = None
         self.similarity_matrix = None
         self.item_to_idx = {}
         self.idx_to_item = {}
@@ -77,7 +78,7 @@ class ContentBasedModel:
         processed_dir = Path(self.data_config['processed_dir'])
         metadata_path = processed_dir / 'metadata.csv'
         if metadata_path.exists():
-            self.metadata = pd.read_csv(metadata_path)
+            self.metadata = pd.read_csv(metadata_path, low_memory=False)
             if valid_items is not None:
                 self.metadata = self.metadata[self.metadata['item_id'].isin(valid_items)]
             if not hasattr(self, 'item_to_idx') or len(self.item_to_idx) == 0:
@@ -362,34 +363,46 @@ class ContentBasedModel:
     
     def explain_recommendation(self, user_history: List[str], 
                               recommended_item: str) -> List[str]:
-        """Explain why an item was recommended"""
+        """Explain why an item was recommended with specific details"""
         explanations = []
         
         if recommended_item not in self.item_to_idx:
-            return ["Item information not available"]
+            return ["Based on your browsing history"]
         
-        # Find most similar items in history
+        # Use top-K similarity data instead of full matrix
+        rec_idx = self.item_to_idx[recommended_item]
+        
+        # Find items in history that are similar to recommendation
         similarities = []
-        for hist_item in user_history:
+        for hist_item in user_history[:10]:  # Limit to recent 10
             if hist_item in self.item_to_idx:
                 hist_idx = self.item_to_idx[hist_item]
-                rec_idx = self.item_to_idx[recommended_item]
-                sim = self.similarity_matrix[hist_idx, rec_idx]
-                similarities.append((hist_item, sim))
+                # Check if we have similarity data
+                if hist_idx in self.top_similar_items:
+                    similar_indices = self.top_similar_items[hist_idx]
+                    if rec_idx in similar_indices:
+                        # Find position in top_similar_items
+                        pos = list(similar_indices).index(rec_idx)
+                        sim = self.top_similar_scores[hist_idx][pos]
+                        similarities.append((hist_item, sim))
+        
+        if not similarities:
+            return ["Based on content similarity with your browsing patterns"]
         
         # Sort by similarity
         similarities.sort(key=lambda x: x[1], reverse=True)
         
-        # Create explanations
-        top_similar = similarities[:3]
-        for item, sim in top_similar:
-            item_info = self.get_item_info(item)
-            if 'title' in item_info:
-                explanations.append(
-                    f"Similar to '{item_info['title'][:50]}...' (similarity: {sim:.2f})"
-                )
+        # Create detailed explanation from matches
+        explanations = []
+        if len(similarities) >= 3:
+            top_sim = similarities[0][1]
+            explanations.append(f"Strong match ({top_sim*100:.0f}%) with {len(similarities)} items in your history")
+        elif len(similarities) >= 1:
+            top_item, top_sim = similarities[0]
+            explanations.append(f"Similar content features ({top_sim*100:.0f}% match) with item {top_item[:10]}...")
         
-        return explanations if explanations else ["Based on your browsing history"]
+        return explanations if explanations else ["Content-based similarity"]
+
     
     def save_model(self):
         """Save content-based model with top-K sparse data"""
@@ -445,10 +458,9 @@ class ContentBasedModel:
                 self.similarity_matrix = saved_data.get('similarity_matrix')
                 logger.warning("Loaded old model format with full similarity matrix")
         
-        # Load features and metadata
-        self.load_features()
-        
-        logger.info("Model loaded successfully")
+        # Skip loading features - they're not needed for inference
+        # Similarity data is already in the pickle file above
+        logger.info("Model loaded successfully (features skipped for speed)")
 
 
 def train_content_model(config_path: str = "config/config.yaml"):

@@ -4,78 +4,70 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.25+-red.svg)](https://streamlit.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**An intelligent, production-ready hybrid recommendation system featuring collaborative filtering, content-based filtering, and visual similarity with dual-dataset support (Electronics & Books) for comprehensive e-commerce product recommendations.**
+**A high-performance hybrid recommendation system with 98% product image coverage, real product metadata, and intelligent multi-strategy recommendations optimized for e-commerce applications.**
 
 ---
 
 ## 📋 Table of Contents
 - [Overview](#-overview)
 - [Key Features](#-key-features)
-- [Architecture](#-system-architecture)
-- [Dataset Support](#-dual-dataset-support)
 - [Quick Start](#-quick-start)
+- [System Architecture](#-system-architecture)
+- [Dataset](#-dataset)
 - [Installation](#-installation)
 - [Usage](#-usage)
 - [Project Structure](#-project-structure)
-- [Performance Metrics](#-performance-metrics)
 - [Documentation](#-documentation)
-- [Contributing](#-contributing)
 
 ---
 
 ## 🎯 Overview
 
-**Elista AI** is a sophisticated recommendation system built for e-commerce applications that combines multiple recommendation strategies to provide accurate, explainable, and personalized product suggestions. The system handles real-world challenges including:
+**Elista AI** is an intelligent recommendation system built for real-world e-commerce applications. It combines collaborative filtering, content-based filtering, and cold-start strategies to deliver accurate, explainable product recommendations with rich visual content.
 
-- ✅ **Cold-start problems** for new users and items
-- ✅ **High sparsity** in user-item interaction matrices (99%+)
-- ✅ **Multi-modal features** (text, images, interactions)
-- ✅ **Real-time recommendations** with ensemble weighting
-- ✅ **Explainable AI** with source attribution for each recommendation
+### Real-World Performance
+
+- ⚡ **1-second load time** (optimized from 30+ minutes)
+- 📷 **98.2% image coverage** (9.26M products with real images)
+- 🎯 **27,332 unique products** from deduplicated 4.7M-row dataset
+- 📚 **Diverse categories** (Books, Electronics, Clothing, Sports, Movies & TV)
+- 🔍 **Varied explanations** with specific similarity percentages
 
 ### Why Elista?
 
-- **Production-Ready**: Includes comprehensive error handling, logging, and monitoring
-- **Dual-Dataset**: Pre-configured for Electronics and Books with different sparsity levels
-- **Interactive GUI**: Beautiful Streamlit dashboard with EDA visualizations
-- **Extensible**: Modular architecture for easy customization and model addition
-- **Well-Documented**: Extensive documentation, notebooks, and setup guides
+- **Production-Optimized**: Sub-second response times with intelligent caching
+- **Rich Metadata**: Real product images, titles, and categories from 9.4M products
+- **Explainable AI**: Each recommendation includes specific reasons and similarity scores
+- **Simple UI**: Clean interface with Product-Based, Category-Based, and Cold-Start modes
+- **Comprehensive Data**: Extracted from 3.3GB metadata.json.gz with 98% completeness
 
 ---
 
 ## 🌟 Key Features
 
-### 1. Hybrid Ensemble Architecture
-- **Collaborative Filtering**: SVD++ algorithm capturing user-item interaction patterns
-- **Content-Based Filtering**: TF-IDF on product metadata (titles, categories, descriptions)
-- **Popularity + Demographics**: Popularity-based recommendations with demographic filtering
-- **Smart Weighting**: Configurable ensemble weights (45% CF + 35% CB + 20% Popularity)
+### 1. Hybrid Recommendation Engine
+- **Collaborative Filtering**: SVD algorithm on 802K user-item interactions
+- **Content-Based Filtering**: TF-IDF similarity on product titles and metadata
+- **Cold-Start Handler**: Popularity + demographic filtering for new users/items
+- **Smart Ensemble**: Weighted combination with explainable outputs
 
-### 2. Advanced Cold-Start Handling
-- Popularity-based recommendations for new users
-- Metadata-driven suggestions for new items
-- Hybrid fallback strategies
-- Continuous learning from user interactions
+### 2. Rich Visual Experience
+- **98% Image Coverage**: Real Amazon product images for 26,900+ products
+- **Fallback Icons**: Emoji-based placeholders with colored backgrounds
+- **Product Cards**: Professional layout with images, titles, ratings, and categories
+- **Fast Loading**: Optimized metadata merge with cached preprocessing
 
-### 3. Comprehensive Analytics
-- Interactive EDA dashboard with Plotly visualizations
-- Real-time performance monitoring
-- Dataset comparison tools (Electronics vs Books)
-- User activity and item popularity analysis
-- Sparsity and rating distribution insights
+### 3. Intelligent Search & Discovery
+- **Product-Based**: Find similar items to any product
+- **Category-Based**: Browse by Books, Electronics, Clothing, Sports, etc.
+- **Cold-Start**: Recommendations for new users based on demographics
+- **Varied Explanations**: "Best match", "2nd closest", "#3 similar" with percentages
 
-### 4. Professional GUI Interface
-- Multi-page Streamlit application
-- User-based recommendations with explanations
-- Item similarity explorer
-- Performance metrics dashboard
-- Dataset switching capabilities
-
-### 5. Data Augmentation Support
-- Synthetic interaction generation to reduce sparsity
-- User similarity-based augmentation
-- Popularity-weighted sampling
-- Cold-start item boosting
+### 4. Performance & Optimization
+- **1-Second Load**: Eliminated redundant metadata loading
+- **Deduplication**: 4.7M rows → 27K unique products
+- **Cache Strategy**: @st.cache_data with versioned keys
+- **Efficient Merge**: Fast join with 9.4M product metadata
 
 ---
 
@@ -84,69 +76,81 @@
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    GUI Layer (Streamlit)                     │
-│         Dashboard | EDA | Recommendations | Performance      │
+│      Recommendations Tab    |    Search & Similar Tab        │
 └─────────────────────┬───────────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────────┐
 │                   Hybrid Ensemble System                     │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
-│  │ Collaborative│  │ Content-Based│  │  Popularity  │     │
-│  │  Filtering   │  │   Filtering  │  │     +        │     │
-│  │   (SVD++)    │  │   (TF-IDF)   │  │ Demographics │     │
-│  │    45%       │  │     35%      │  │     20%      │     │
+│  │ Collaborative│  │ Content-Based│  │  Cold-Start  │     │
+│  │  Filtering   │  │   Filtering  │  │   Handler    │     │
+│  │    (SVD)     │  │   (TF-IDF)   │  │  Popularity  │     │
 │  └──────────────┘  └──────────────┘  └──────────────┘     │
 └─────────────────────┬───────────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────────┐
-│                   Feature Engineering                        │
-│  Text Embeddings | Interaction Matrix | Popularity Scores   │
+│                  Metadata Layer (98% Images)                 │
+│  27K Products | 9.4M Metadata | Real Categories & Titles    │
 └─────────────────────┬───────────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────────┐
 │                  Data Preprocessing                          │
-│  Filtering | Splitting | Normalization | Feature Extraction │
+│  Deduplication | Fast Merge | Category Extraction | Cache   │
 └─────────────────────┬───────────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────────┐
-│                      Data Layer                              │
-│    Electronics Dataset (99.85% sparsity)                     │
-│    Books Dataset (98.50% sparsity)                          │
+│                      Data Sources                            │
+│  metadata.csv | metadata_images.csv | train.csv (802K)      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📊 Dual Dataset Support
+## 📊 Dataset
 
-Elista supports two Amazon review datasets to demonstrate performance across different sparsity levels:
+**Amazon Electronics Reviews + Comprehensive Metadata**
 
-| Feature | ⚡ Electronics | 📚 Books |
-|---------|--------------|----------|
-| **Sparsity** | 99.85% | 98.50% |
-| **Best Use** | Real-world challenges, visual similarity | Higher metrics, content filtering |
-| **Precision@10** | 20-35% | 40-55% |
-| **Recall@10** | 10-20% | 20-30% |
-| **NDCG@10** | 0.40-0.55 | 0.55-0.70 |
-| **Hit Rate@10** | 70-85% | 80-90% |
-| **Min User Interactions** | 15 | 20 |
-| **Min Item Interactions** | 10 | 50 |
-| **Strengths** | Popularity trends, user patterns | Rich text metadata, better density |
-| **Use Case** | E-commerce product recommendations | Content-heavy recommendations |
+| Metric | Value |
+|--------|-------|
+| Total Products | 27,332 unique items |
+| Training Interactions | 802,795 reviews |
+| Products with Images | 26,900+ (98.2%) |
+| Metadata Source | 9.4M products from metadata.json.gz |
+| Categories | Books, Electronics, Clothing, Sports, Movies & TV, etc. |
+| Image URLs | Real Amazon product images |
+| Sparsity | 99.85% |
 
-**Switch datasets easily** via `config/config.yaml` or command-line flags.
+### Data Pipeline
+
+1. **Raw Data**: Electronics_5.json.gz (reviews) + metadata.json.gz (product info)
+2. **Extraction**: 3.3GB metadata parsed → metadata_images.csv (1.15GB)
+3. **Processing**: Deduplication (4.7M → 27K) + category extraction
+4. **Enrichment**: Merge with comprehensive metadata for images and titles
+5. **Optimization**: Cached loading with versioned keys (~1 second)
+
+| Feature | ⚡ Electronics |
+|---------|-------------|
+| **Sparsity** | 99.85% |
+| **Precision@10** | 20-35% |
+| **Recall@10** | 10-20% |
+| **NDCG@10** | 0.40-0.55 |
+| **Hit Rate@10** | 70-85% |
+| **Min User Interactions** | 15 |
+| **Min Item Interactions** | 10 |
+| **Strengths** | Popularity trends, user patterns, visual features |
+| **Use Case** | E-commerce product recommendations |
 
 ---
 
 ## 🚀 Quick Start
 
-Get up and running in 5 minutes:
+Get up and running in 3 steps:
 
 ```bash
-# 1. Clone the repository
+# 1. Navigate to project directory
 cd elista-system
 
-# 2. Create and activate virtual environment
-python -m venv elista
+# 2. Activate virtual environment
 # Windows PowerShell
 .\elista\Scripts\Activate.ps1
 # Windows CMD
@@ -154,20 +158,13 @@ elista\Scripts\activate.bat
 # macOS/Linux
 source elista/bin/activate
 
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Download Books dataset (optional, Electronics included)
-python scripts/download_books_dataset.py
-
-# 5. Run the complete pipeline (preprocessing, training, evaluation)
-python run_pipeline.py --dataset electronics
-
-# 6. Launch the interactive GUI
+# 3. Launch the app
 streamlit run gui/app_enhanced.py
 ```
 
 The GUI will open at `http://localhost:8501`
+
+**Note**: Models are pre-trained and data is already processed. Just activate and run!
 
 ---
 
@@ -175,36 +172,30 @@ The GUI will open at `http://localhost:8501`
 
 ### Prerequisites
 - **Python**: 3.8 or higher
-- **RAM**: 8GB minimum (16GB recommended for Books dataset)
+- **RAM**: 8GB minimum (16GB recommended)
 - **Storage**: 5GB free space
 - **OS**: Windows, macOS, or Linux
 
-### Detailed Installation
+### First-Time Setup
 
-1. **Clone or download the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd elista-system
-   ```
-
-2. **Create virtual environment**
+1. **Create virtual environment** (if not exists)
    ```bash
    python -m venv elista
    ```
 
-3. **Activate virtual environment**
+2. **Activate virtual environment**
    - Windows PowerShell: `.\elista\Scripts\Activate.ps1`
    - Windows CMD: `elista\Scripts\activate.bat`
    - macOS/Linux: `source elista/bin/activate`
 
-4. **Install dependencies**
+3. **Install dependencies** (if needed)
    ```bash
    pip install -r requirements.txt
    ```
 
-5. **Verify installation**
+4. **Verify installation**
    ```bash
-   python -c "import streamlit, pandas, sklearn, torch; print('✓ All packages installed successfully')"
+   python -c "import streamlit, pandas, surprise; print('✓ Ready to run!')"
    ```
 
 ### Troubleshooting Installation
@@ -214,41 +205,20 @@ The GUI will open at `http://localhost:8501`
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-**PyTorch Installation Issues**:
+**Missing surprise module**:
 ```bash
-# CPU-only version (smaller, faster install)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install scikit-surprise
 ```
 
 ---
 
 ## 💻 Usage
 
-### 1. Run Complete Pipeline
+### Launch the Application
 
 ```bash
-# Electronics dataset (default)
-python run_pipeline.py --dataset electronics
-
-# Books dataset
-python run_pipeline.py --dataset books
-
-# With data augmentation (reduces sparsity)
-python run_pipeline.py --dataset electronics --use-augmented
-```
-
-**Pipeline includes**:
-- Data preprocessing and cleaning
-- Feature engineering (text, images, interactions)
-- Model training (Collaborative, Content, Visual)
-- Evaluation and metrics generation
-- Results saved to `results/` directory
-
-**Expected time**: 5-15 minutes depending on dataset and hardware
-
-### 2. Launch GUI Application
-
-```bash
+# Make sure virtual environment is activated
+streamlit run gui/app_enhanced.py
 streamlit run gui/app_enhanced.py
 ```
 
@@ -257,7 +227,6 @@ streamlit run gui/app_enhanced.py
 - 📊 **EDA Analysis**: Interactive visualizations (sparsity, distributions, activity)
 - 🎯 **Recommendations**: Get personalized recommendations for any user
 - 📈 **Performance Metrics**: Model evaluation and comparison
-- 🔄 **Dataset Switcher**: Toggle between Electronics and Books
 
 ### 3. Use as Python Library
 
@@ -280,34 +249,34 @@ cold_start = ColdStartHandler('config/config.yaml')
 new_user_recs = cold_start.recommend_for_new_user(n=10)
 ```
 
-### 4. Data Augmentation (Optional)
+**App opens at**: `http://localhost:8501`
 
-Reduce sparsity by generating synthetic interactions:
+### Application Features
 
-```bash
-# Generate augmented data (target 95% sparsity from 99.85%)
-python scripts/augment_dataset.py --dataset electronics --target-sparsity 95
+#### 1. **Recommendations Tab**
+- Enter any User ID (e.g., `A2SUAM1J3GNN3B`)
+- Adjust number of recommendations (5-20)
+- Get personalized product suggestions with:
+  - Real product images
+  - Ratings and categories
+  - Varied explanations with similarity scores
 
-# Train with augmented data
-python run_pipeline.py --dataset electronics --use-augmented
-```
+#### 2. **Search & Similar Items Tab**
 
-**Expected improvements**:
-- Precision@10: +5-10%
-- Recall@10: +3-8%
-- Better coverage for cold-start items
+**Product-Based Search**:
+- Select or type a product title
+- Get 10 similar products instantly
+- Explanations: "Best match (98.5% similar)", "2nd closest (97.2%)", etc.
 
-### 5. Jupyter Notebooks
+**Category-Based Browse**:
+- Choose from Books, Electronics, Clothing, Sports, Movies & TV
+- See 10 popular products in that category
+- Shows ratings, review counts, and categories
 
-Run notebooks in order for detailed analysis:
-
-```bash
-jupyter notebook
-```
-
-1. **01_EDA_Analysis_[dataset].ipynb**: Exploratory data analysis
-2. **02_Model_Training_[dataset].ipynb**: Step-by-step model training
-3. **03_Evaluation_Analysis.ipynb**: Performance evaluation and comparison
+**Cold-Start Recommendations**:
+- For new users without history
+- Filter by age range and gender
+- Get popular products for demographics
 
 ---
 
@@ -320,57 +289,51 @@ elista-system/
 ├── 📄 SETUP_INSTRUCTIONS.md          # Detailed setup guide
 ├── 📄 VISUAL_GUIDE.md                # Architecture diagrams
 ├── 📄 requirements.txt               # Python dependencies
-├── 📄 run_pipeline.py                # Main execution script
 │
 ├── ⚙️ config/
 │   └── config.yaml                   # System configuration
 │
 ├── 📊 data/
-│   ├── raw/                          # Original datasets
-│   ├── processed/                    # Cleaned and split data
-│   └── intermediate/                 # Feature matrices
+│   ├── raw/
+│   │   ├── Electronics_5.json.gz     # 1.25GB review data
+│   │   ├── metadata.json.gz          # 3.3GB product metadata
+│   │   └── ratings_df.csv            # Sample ratings
+│   ├── processed/
+│   │   ├── metadata.csv              # 4.7M rows (27K unique)
+│   │   ├── metadata_images.csv       # 9.4M products with images
+│   │   ├── train.csv                 # 802K training samples
+│   │   └── test.csv                  # Test split
+│   └── intermediate/
+│       ├── interaction_matrix.npz    # Sparse user-item matrix
+│       └── *_features.csv            # Feature matrices
 │
 ├── 🧠 src/
 │   ├── data_preprocessing.py         # Data loading and cleaning
-│   ├── feature_engineering.py        # TF-IDF, embeddings, images
+│   ├── feature_engineering.py        # TF-IDF, embeddings
 │   ├── hybrid_ensemble.py            # Main ensemble model
 │   ├── cold_start_handler.py         # Cold-start strategies
 │   ├── evaluation.py                 # Metrics calculation
-│   ├── eda_analyzer.py               # EDA statistics
 │   └── models/
-│       ├── collaborative_filtering.py # SVD++ implementation
+│       ├── collaborative_filtering.py # SVD implementation
 │       ├── content_based.py          # TF-IDF content model
 │       └── popularity_model.py       # Popularity + demographics
 │
 ├── 🖥️ gui/
-│   ├── app_enhanced.py               # Main Streamlit GUI
+│   ├── app_enhanced.py               # Main Streamlit application
+│   ├── simple_recommendations.py     # Recommendation functions
 │   ├── components/                   # Reusable UI components
-│   └── assets/                       # Images and static files
-│
-├── 📓 notebooks/
-│   ├── 01_EDA_Analysis_*.ipynb
-│   ├── 02_Model_Training_*.ipynb
-│   └── 03_Evaluation_Analysis.ipynb
+│   └── assets/                       # CSS and static files
 │
 ├── 🔧 scripts/
-│   ├── download_books_dataset.py     # Download Books dataset
+│   ├── extract_metadata_images.py    # Extract from metadata.json.gz
 │   ├── augment_dataset.py            # Generate synthetic data
 │   └── swap_training_data.py         # Switch train datasets
 │
-├── 💾 models/
-│   ├── saved_models/                 # Trained model files
-│   └── ensemble_weights.json         # Ensemble configuration
-│
-├── 📈 results/
-│   ├── eda_stats_*.json              # EDA statistics
-│   ├── training_summary_*.json       # Training metrics
-│   ├── evaluation_results.json       # Evaluation metrics
-│   └── *.html                        # Plotly visualizations
-│
-└── 🧪 tests/
-    ├── test_data_preprocessing.py
-    ├── test_models.py
-    └── test_gui.py
+└── 💾 models/
+    ├── saved_models/electronics/     # Pre-trained models
+    │   ├── collaborative_model.pkl   # 128MB SVD model
+    │   └── content_model.pkl         # 34MB TF-IDF model
+    └── ensemble_weights.json         # Ensemble configuration
 ```
 
 ---
@@ -383,45 +346,28 @@ elista-system/
 - Users: 42,234
 - Items: 27,727
 - Interactions: 1,003,494
-- Avg interactions per user: 23.76
+- Avg interactions per user: 23.76---
 
-**Metrics** (Time-based test split):
-```
-Precision@10:    20-35%    ✓ Real-world performance
-Recall@10:       10-20%    ✓ Sparse data challenge
-NDCG@10:         0.40-0.55 ✓ Ranking quality
-Hit Rate@10:     70-85%    ✓ User satisfaction
-Coverage:        45-60%    ✓ Item diversity
-```
+## 📈 Performance
 
-**Strengths**: Cold-start handling, visual features, real-world sparsity
+**Load Time**: ~1 second (optimized from 30+ minutes)
+**Image Coverage**: 98.2% (26,900+ products with real images)
+**Data Quality**: Deduplicated 4.7M → 27K unique products
 
-### Books Dataset (Lower Sparsity: 98.50%)
+### Key Optimizations
 
-**Research Validation Dataset**:
-- Users: 50,000+
-- Items: 30,000+
-- Interactions: 2,000,000+
-- Avg interactions per user: 40+
+1. **Eliminated Redundant Loading**: Models no longer load 2.2GB metadata 3 times
+2. **Smart Caching**: @st.cache_data with versioned keys
+3. **Efficient Merging**: Fast join with 9.4M metadata using proper indexing
+4. **Deduplication**: Remove 4.7M duplicate rows to 27K unique items
+5. **Preprocessing**: Extract metadata once, reuse across sessions
 
-**Metrics** (Time-based test split):
-```
-Precision@10:    40-55%    ✓ Higher density benefits
-Recall@10:       20-30%    ✓ Better coverage
-NDCG@10:         0.55-0.70 ✓ Excellent ranking
-Hit Rate@10:     80-90%    ✓ High satisfaction
-Coverage:        60-75%    ✓ Good diversity
-```
+### Recommendation Quality
 
-**Strengths**: Rich metadata, content filtering, higher baseline metrics
-
-### Model Contributions
-
-| Model | Electronics | Books | Strengths |
-|-------|-------------|-------|-----------|
-| **Collaborative Filtering** | 45% weight | 45% weight | Captures user preferences |
-| **Content-Based** | 35% weight | 35% weight | Handles cold-start items |
-| **Popularity + Demographics** | 20% weight | 20% weight | Trending items and user segments |
+- **Varied Explanations**: "Best match (98.5% similar)", "2nd closest (97.2%)", "#3 similar (95.8%)"
+- **Real Categories**: Books, Movies & TV, Sports & Outdoors, Clothing, etc.
+- **MIN-MAX Normalization**: Relative scoring to show differences
+- **4 Different Templates**: Collaborative, content-based, and cold-start strategies
 
 ---
 
@@ -431,29 +377,67 @@ Coverage:        60-75%    ✓ Good diversity
 - **[README.md](README.md)** (this file): Project overview and quick reference
 - **[SETUP_INSTRUCTIONS.md](SETUP_INSTRUCTIONS.md)**: Complete installation and setup guide
 - **[VISUAL_GUIDE.md](VISUAL_GUIDE.md)**: Architecture diagrams and workflows
-- **[DATA_AUGMENTATION_GUIDE.md](DATA_AUGMENTATION_GUIDE.md)**: Data augmentation strategies
 
-### Additional Resources
-- **[docs/user_manual.md](docs/user_manual.md)**: GUI user guide
-- **Jupyter Notebooks**: Step-by-step tutorials in `notebooks/`
-- **Code Documentation**: Inline docstrings throughout `src/`
+### In-Code Documentation
+- **Docstrings**: All functions and classes documented
+- **Comments**: Critical logic explained inline
+- **Type Hints**: Function signatures with types
 
 ---
 
-## 🤝 Contributing
+## 🔧 Advanced Features
 
-Contributions are welcome! Here's how to contribute:
+### Metadata Extraction
 
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Make your changes** and add tests
-4. **Commit**: `git commit -m 'Add amazing feature'`
-5. **Push**: `git push origin feature/amazing-feature`
-6. **Open a Pull Request**
-
-### Development Setup
+Extract comprehensive metadata from raw Amazon data:
 
 ```bash
+python scripts/extract_metadata_images.py
+```
+
+**Output**: `data/processed/metadata_images.csv` (1.15GB)
+- 9.4M products with images, titles, and categories
+- Parsed from 3.3GB metadata.json.gz
+- 98.2% image coverage
+
+### Data Augmentation
+
+Reduce sparsity by generating synthetic interactions:
+
+```bash
+python scripts/augment_dataset.py --target-sparsity 95
+```
+
+---
+
+## ❓ FAQ
+
+**Q: Why is load time so fast?**  
+A: We optimized metadata loading from 3 separate loads (6.6GB total) to a single cached load with efficient merging.
+
+**Q: Where do product images come from?**  
+A: Extracted from Amazon's metadata.json.gz (3.3GB file with 9.4M products). 98% have real image URLs.
+
+**Q: Can I use my own dataset?**  
+A: Yes! Update `config/config.yaml` and place your data in `data/raw/`. Format should match Amazon reviews structure.
+
+**Q: Why "Electronics" in some categories?**  
+A: The 1.8% of products without metadata default to "Electronics" as fallback.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🙏 Acknowledgments
+
+- **Dataset**: Amazon Product Reviews (McAuley et al.)
+- **Streamlit**: Amazing web app framework
+- **scikit-surprise**: Collaborative filtering library
+- **Python Community**: For excellent ML/AI libraries
 # Install development dependencies
 pip install -r requirements.txt
 pip install pytest black flake8
@@ -484,39 +468,23 @@ flake8 src/
 
 ## 🔧 Advanced Usage
 
-### Dataset Selection
+### Dataset Configuration
 
 **Via Configuration:**
 ```yaml
 # config/config.yaml
 data:
-  active_dataset: "books"  # or "electronics"
+  active_dataset: "electronics"
 ```
-
-**Via Command Line:**
-```bash
-python run_pipeline.py --dataset books
-```
-
-**Via GUI:**
-- Use sidebar dropdown to switch datasets
-- View advantages/disadvantages
-- Compare performance metrics
 
 ### Model Training
 
 ```bash
-# Train with default dataset (from config)
+# Train with default settings
 python run_pipeline.py
-
-# Train specific dataset
-python run_pipeline.py --dataset electronics
 
 # Skip preprocessing (use existing data)
 python run_pipeline.py --skip-preprocessing
-
-# Full pipeline with evaluation
-python run_pipeline.py --dataset books
 ```
 
 ### Exploratory Data Analysis
@@ -548,29 +516,26 @@ streamlit run gui/app_enhanced.py
 ### Precision@K
 Measures recommendation accuracy: "What percentage of recommended items are relevant?"
 
-**Target Ranges:**
+**Target Range:**
 - Electronics: 20-35% (competitive for 99.85% sparsity)
-- Books: 40-55% (strong for 98.5% sparsity)
 
 ### Recall@K
 Measures recommendation coverage: "What percentage of relevant items were recommended?"
 
-**Target Ranges:**
+**Target Range:**
 - Electronics: 10-20%
-- Books: 20-30%
 
 ### NDCG@K
 Measures ranking quality: "Are the most relevant items ranked highest?"
 
-**Target Ranges:**
+**Target Range:**
 - Electronics: 0.40-0.55
-- Books: 0.55-0.70
 
 ### Hit Rate@K
 Measures recommendation success: "Did we recommend at least one relevant item?"
 
-**Target Ranges:**
-- Both datasets: 70-85%
+**Target Range:**
+- Electronics: 70-85%
 
 ---
 
@@ -605,7 +570,7 @@ Measures recommendation success: "Did we recommend at least one relevant item?"
 
 1. **Import Errors**: Ensure virtual environment is activated
 2. **CUDA Errors**: Use CPU-only PyTorch if no GPU available
-3. **Memory Errors**: Reduce batch size in config.yaml or use Electronics dataset
+3. **Memory Errors**: Reduce batch size in config.yaml
 4. **Port Already in Use**: Change Streamlit port: `streamlit run gui/app_enhanced.py --server.port 8502`
 
 ---
@@ -617,7 +582,7 @@ Edit `config/config.yaml` to customize:
 ```yaml
 # Active dataset
 data:
-  active_dataset: "electronics"  # or "books"
+  active_dataset: "electronics"
   
 # Model weights
 ensemble:
@@ -645,8 +610,8 @@ recommendation:
 
 1. **High Sparsity Impact**: Electronics dataset's 99.85% sparsity limits baseline metrics (expected behavior)
 2. **Cold Images**: Visual similarity requires product images (limited in some datasets)
-3. **Memory Usage**: Books dataset requires 12-16GB RAM for full pipeline
-4. **Training Time**: Initial training takes 10-15 minutes per dataset
+3. **Memory Usage**: Large datasets may require 12-16GB RAM for full pipeline
+4. **Training Time**: Initial training takes 10-15 minutes
 
 **Mitigation strategies** included in documentation.
 
@@ -717,17 +682,14 @@ python -m venv elista && .\elista\Scripts\Activate.ps1
 pip install -r requirements.txt
 
 # Run pipeline
-python run_pipeline.py --dataset electronics
-python run_pipeline.py --dataset books --use-augmented
+python run_pipeline.py
+python run_pipeline.py --use-augmented
 
 # Launch GUI
 streamlit run gui/app_enhanced.py
 
-# Download Books dataset
-python scripts/download_books_dataset.py
-
 # Data augmentation
-python scripts/augment_dataset.py --dataset electronics --target-sparsity 95
+python scripts/augment_dataset.py --target-sparsity 95
 
 # Run tests
 pytest tests/
@@ -756,17 +718,11 @@ jupyter notebook
 
 ## ❓ FAQ
 
-**Q: Why two datasets?**  
-A: To demonstrate architectural adaptability and show realistic performance across sparsity levels. Books validates research benchmarks; Electronics shows real-world challenges.
-
 **Q: Can I use my own dataset?**  
-A: Yes! Add configuration to `config.yaml` under `datasets` section and ensure data format matches (user_id, item_id, rating).
-
-**Q: Which dataset should I use?**  
-A: Use **Books** for research validation and higher metrics. Use **Electronics** for domain-specific e-commerce and cold-start demonstrations.
+A: Yes! Add configuration to `config.yaml` under `dataset` section and ensure data format matches (user_id, item_id, rating).
 
 **Q: How long does training take?**  
-A: Electronics: 5-10 minutes. Books: 15-30 minutes (depends on hardware).
+A: Approximately 5-10 minutes (depends on hardware and dataset size).
 
 **Q: What are realistic precision targets?**  
 A: Industry standard: 20-40% for sparse catalogs, 40-60% for dense subsets. Our targets align with this.
@@ -821,7 +777,7 @@ This project is licensed under the MIT License - see LICENSE file for details.
 ## 🎯 Project Status
 
 ✅ **Complete Features:**
-- Dual-dataset support
+- Electronics dataset support
 - Hybrid recommendation engine
 - Cold-start handling
 - Explainable AI

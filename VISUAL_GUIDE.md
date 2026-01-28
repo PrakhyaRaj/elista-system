@@ -1,6 +1,6 @@
 # 📊 Visual Guide - Elista Recommendation System
 
-Complete visual documentation with architecture diagrams, workflows, and comparison charts.
+Complete visual documentation with architecture diagrams, workflows, and key features.
 
 ---
 
@@ -8,11 +8,9 @@ Complete visual documentation with architecture diagrams, workflows, and compari
 
 1. [System Architecture](#system-architecture)
 2. [Data Flow](#data-flow)
-3. [Model Architecture](#model-architecture)
-4. [Dual Dataset Comparison](#dual-dataset-comparison)
-5. [Performance Visualizations](#performance-visualizations)
-6. [GUI Screenshots](#gui-screenshots)
-7. [Workflow Diagrams](#workflow-diagrams)
+3. [Metadata Pipeline](#metadata-pipeline)
+4. [Application Structure](#application-structure)
+5. [Performance Optimizations](#performance-optimizations)
 
 ---
 
@@ -25,9 +23,8 @@ Complete visual documentation with architecture diagrams, workflows, and compari
 │                   USER INTERFACE LAYER                        │
 │  ┌──────────────────────────────────────────────────────┐   │
 │  │  Streamlit GUI (app_enhanced.py)                      │   │
-│  │  • Home Dashboard    • EDA Visualizations             │   │
-│  │  • Recommendations   • Performance Metrics            │   │
-│  │  • Search & Similar  • Settings & Config              │   │
+│  │  • Recommendations Tab   • Search & Similar Tab       │   │
+│  │  • User-based Recs       • Product/Category/Cold-Start│   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                             ↕
@@ -37,49 +34,43 @@ Complete visual documentation with architecture diagrams, workflows, and compari
 │  │  Hybrid Ensemble (hybrid_ensemble.py)                 │   │
 │  │                                                        │   │
 │  │  ┌──────────────┐  ┌──────────────┐  ┌────────────┐ │   │
-│  │  │Collaborative │  │Content-Based │  │   Visual   │ │   │
-│  │  │ Filtering    │  │  Filtering   │  │ Similarity │ │   │
-│  │  │   (SVD++)    │  │  (TF-IDF)    │  │ (ResNet50) │ │   │
-│  │  │   Weight:40% │  │  Weight: 35% │  │ Weight:25% │ │   │
+│  │  │Collaborative │  │Content-Based │  │ Cold-Start │ │   │
+│  │  │ Filtering    │  │  Filtering   │  │  Handler   │ │   │
+│  │  │    (SVD)     │  │  (TF-IDF)    │  │ Popularity │ │   │
+│  │  │  128MB model │  │   34MB model │  │Demographics│ │   │
 │  │  └──────────────┘  └──────────────┘  └────────────┘ │   │
-│  │                                                        │   │
-│  │  ┌──────────────────────────────────────────────┐    │   │
-│  │  │     Cold-Start Handler                        │    │   │
-│  │  │  • Popularity-based    • Category-based       │    │   │
-│  │  │  • Demographic         • Hybrid fallback      │    │   │
-│  │  └──────────────────────────────────────────────┘    │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                             ↕
 ┌─────────────────────────────────────────────────────────────┐
-│                  FEATURE ENGINEERING LAYER                    │
+│                  METADATA & ENRICHMENT LAYER                  │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │  • TF-IDF Vectorization (5000 features)              │   │
-│  │  • ResNet-50 Image Embeddings (512-dim)              │   │
-│  │  • Interaction Matrix (Sparse)                       │   │
-│  │  • Category Encoding                                 │   │
+│  │  Comprehensive Product Data (98% Image Coverage)      │   │
+│  │  • 27,332 unique products                             │   │
+│  │  • 9.4M metadata source (metadata_images.csv)         │   │
+│  │  • Real Amazon images, titles, categories             │   │
+│  │  • Cached loading (~1 second)                         │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                             ↕
 ┌─────────────────────────────────────────────────────────────┐
 │                 DATA PREPROCESSING LAYER                      │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │  • Multi-dataset support (Electronics/Books)          │   │
-│  │  • Filtering (min interactions)                       │   │
-│  │  • Train/Test split (80/20)                          │   │
-│  │  • Sparsity analysis                                 │   │
+│  │  • Deduplication (4.7M → 27K unique)                  │   │
+│  │  • Category extraction from metadata.json.gz          │   │
+│  │  • Image URL mapping                                  │   │
+│  │  • Fast merge with versioned caching                  │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                             ↕
 ┌─────────────────────────────────────────────────────────────┐
-│                        DATA LAYER                             │
-│  ┌──────────────────────┐    ┌──────────────────────────┐   │
-│  │  Electronics Dataset  │    │    Books Dataset         │   │
-│  │  • Sparsity: 99.85%  │    │  • Sparsity: 98.50%     │   │
-│  │  • Users: 15,747     │    │  • Users: ~50,000       │   │
-│  │  • Items: 2,522      │    │  • Items: ~20,000       │   │
-│  │  • Reviews: 59,205   │    │  • Reviews: ~500,000    │   │
-│  └──────────────────────┘    └──────────────────────────┘   │
+│                        DATA SOURCES                           │
+│  ┌──────────────────────┐  ┌──────────────────────────┐     │
+│  │  Training Data        │  │  Product Metadata        │     │
+│  │  • 802,795 reviews    │  │  • metadata.csv (27K)    │     │
+│  │  • 99.85% sparsity    │  │  • metadata_images.csv   │     │
+│  │  • train.csv/test.csv │  │    (9.4M, 1.15GB)        │     │
+│  └──────────────────────┘  └──────────────────────────┘     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -87,213 +78,314 @@ Complete visual documentation with architecture diagrams, workflows, and compari
 
 ## 🔄 Data Flow
 
-### End-to-End Recommendation Flow
+### User Recommendation Flow
 
 ```
 ┌─────────────┐
 │   START:    │
-│ User Request│
+│ User enters │
+│   User ID   │
 └──────┬──────┘
        │
        ▼
 ┌──────────────────────────┐
-│  1. USER IDENTIFICATION  │
-│  • New user?             │
-│  • Cold-start?           │
-│  • History available?    │
+│  1. LOAD METADATA        │
+│  • Check cache (v5)      │
+│  • Deduplicate (4.7M→27K)│
+│  • Merge with images CSV │
+│  • Extract categories    │
+│  • Load time: ~1 second  │
 └──────┬───────────────────┘
        │
        ▼
-    ╔══════╗
-    ║ Cold ║  YES ──────────┐
-    ║Start?║                │
-    ╚══╤═══╝                │
-       │ NO                 │
-       ▼                    ▼
-┌──────────────┐    ┌───────────────────┐
-│  2. FEATURE  │    │ 5. COLD-START     │
-│  EXTRACTION  │    │    HANDLER        │
-│              │    │ • Popularity      │
-│ • User hist  │    │ • Category match  │
-│ • Item meta  │    │ • Demographics    │
-│ • Embeddings │    └─────────┬─────────┘
-└──────┬───────┘              │
-       │                      │
-       ▼                      │
-┌──────────────────┐          │
-│ 3. MODEL SCORING │          │
-│                  │          │
-│ ┌──────────────┐ │          │
-│ │Collaborative │ │          │
-│ │  Score: Sc   │ │          │
-│ └──────────────┘ │          │
-│ ┌──────────────┐ │          │
-│ │Content-Based │ │          │
-│ │  Score: Scb  │ │          │
-│ └──────────────┘ │          │
-│ ┌──────────────┐ │          │
-│ │   Visual     │ │          │
-│ │  Score: Sv   │ │          │
-│ └──────────────┘ │          │
-└──────┬───────────┘          │
-       │                      │
-       ▼                      │
-┌──────────────────┐          │
-│  4. ENSEMBLE     │◄─────────┘
-│     FUSION       │
-│                  │
-│ Final Score =    │
-│ 0.4*Sc +         │
-│ 0.35*Scb +       │
-│ 0.25*Sv          │
+┌──────────────────┐
+│ 2. LOAD MODELS   │
+│ • CF model (128MB)│
+│ • CB model (34MB) │
+│ • Cold-start     │
 └──────┬───────────┘
        │
        ▼
 ┌──────────────────┐
-│ 6. RANKING &     │
-│    DIVERSITY     │
-│ • Sort by score  │
-│ • MMR diversity  │
-│ • Top-K select   │
+│ 3. GENERATE      │
+│    SCORES        │
+│ • Collaborative  │
+│ • Content-based  │
+│ • Ensemble       │
 └──────┬───────────┘
        │
        ▼
 ┌──────────────────┐
-│ 7. EXPLANATION   │
-│    GENERATION    │
-│ • Reason codes   │
-│ • Confidence     │
-│ • Source model   │
+│ 4. ENRICH DATA   │
+│ • Get images     │
+│ • Get titles     │
+│ • Get categories │
+│ • Add ratings    │
 └──────┬───────────┘
        │
        ▼
 ┌──────────────────┐
-│   8. RESPONSE    │
-│  • Top-K items   │
-│  • Explanations  │
-│  • Confidence    │
+│ 5. DISPLAY       │
+│ • Product cards  │
+│ • Images (98%)   │
+│ • Explanations   │
+│ • Rankings       │
 └──────────────────┘
 ```
 
-### Training Pipeline Flow
+### Product Search Flow (Search & Similar Tab)
 
 ```
-┌─────────────┐
-│   START:    │
-│  Run Pipeline│
-└──────┬──────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 1. DATASET SELECTION  │
-│ • Electronics or Books│
-│ • From config/CLI     │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 2. DATA LOADING       │
-│ • Reviews CSV         │
-│ • Metadata JSON.GZ    │
-│ • Images (optional)   │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 3. PREPROCESSING      │
-│ • Clean data          │
-│ • Filter users/items  │
-│ • Remove duplicates   │
-│ • Handle missing      │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 4. EDA ANALYSIS       │
-│ • Statistics          │
-│ • Visualizations      │
-│ • Sparsity calc       │
-│ • Save results        │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 5. TRAIN/TEST SPLIT   │
-│ • 80% training        │
-│ • 20% testing         │
-│ • Temporal ordering   │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 6. FEATURE ENGINEERING│
-│ • TF-IDF              │
-│ • Image embeddings    │
-│ • Interaction matrix  │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 7. MODEL TRAINING     │
-│                       │
-│ ┌─────────────────┐   │
-│ │ Collaborative   │   │
-│ │  (SVD++ 40ep)   │   │
-│ └─────────────────┘   │
-│ ┌─────────────────┐   │
-│ │ Content-Based   │   │
-│ │  (TF-IDF fit)   │   │
-│ └─────────────────┘   │
-│ ┌─────────────────┐   │
-│ │ Visual Similar  │   │
-│ │  (Index build)  │   │
-│ └─────────────────┘   │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 8. ENSEMBLE TRAINING  │
-│ • Weight optimization │
-│ • Validation scoring  │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 9. EVALUATION         │
-│ • Precision@K         │
-│ • Recall@K            │
-│ • NDCG@K              │
-│ • Cold-start tests    │
-└──────┬────────────────┘
-       │
-       ▼
-┌───────────────────────┐
-│ 10. SAVE MODELS       │
-│ • Pickle models       │
-│ • Save weights        │
-│ • Export results      │
-└──────┬────────────────┘
-       │
-       ▼
-┌─────────────┐
-│     END     │
-│  ✅ READY   │
-└─────────────┘
+┌────────────────┐
+│ Product-Based  │
+│ Search Mode    │
+└────────┬───────┘
+         │
+         ▼
+┌────────────────────┐
+│ 1. SELECT PRODUCT  │
+│ • Dropdown/search  │
+│ • From 27K items   │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│ 2. CONTENT MODEL   │
+│ • TF-IDF similarity│
+│ • Top 10 matches   │
+│ • Calculate scores │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│ 3. EXPLANATIONS    │
+│ • "Best match 98%"│
+│ • "2nd closest..."│
+│ • "#3 similar..." │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│ 4. DISPLAY CARDS   │
+│ • With images      │
+│ • With categories  │
+│ • With rankings    │
+└────────────────────┘
+```
+
+```
+┌────────────────┐
+│ Category-Based │
+│ Browse Mode    │
+└────────┬───────┘
+         │
+         ▼
+┌────────────────────┐
+│ 1. SELECT CATEGORY │
+│ • Books            │
+│ • Electronics      │
+│ • Clothing, etc.   │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│ 2. FILTER & RANK   │
+│ • Filter by cat    │
+│ • Sort by rating   │
+│ • Top 10 popular   │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│ 3. DISPLAY         │
+│ • Fixed 10 items   │
+│ • Rating + reviews │
+│ • Category shown   │
+└────────────────────┘
 ```
 
 ---
 
-## 🧠 Model Architecture
+## 📦 Metadata Pipeline
 
-### Collaborative Filtering (SVD++)
+### Extraction from Raw Data
 
 ```
-User-Item Interaction Matrix (Sparse)
-         Item1  Item2  Item3  ...  ItemN
-User1    [ 5     -     3    ...   -   ]
-User2    [ -     4     -    ...   2   ]
-User3    [ 3     -     -    ...   4   ]
-...
+┌─────────────────────────────┐
+│ metadata.json.gz (3.3GB)    │
+│ • 9.4M product records      │
+│ • Python dict format        │
+│ • Single quotes (not JSON)  │
+└──────────┬──────────────────┘
+           │
+           ▼
+┌─────────────────────────────┐
+│ scripts/extract_metadata    │
+│ _images.py                  │
+│                             │
+│ • Parse with ast.literal    │
+│   _eval() line by line      │
+│ • Extract asin, title,      │
+│   imUrl, category           │
+│ • Process 9.4M records      │
+│ • Takes ~2 minutes          │
+└──────────┬──────────────────┘
+           │
+           ▼
+┌─────────────────────────────┐
+│ metadata_images.csv (1.15GB)│
+│ • 9.4M products             │
+│ • 98.2% have images         │
+│ • Real categories           │
+│ • Deduplicated by asin      │
+└──────────┬──────────────────┘
+           │
+           ▼
+┌─────────────────────────────┐
+│ App Merge Process           │
+│ • Load metadata.csv (27K)   │
+│ • Drop duplicates           │
+│ • Merge with images CSV     │
+│ • Map asin → item_id        │
+│ • Cache result (v5 key)     │
+└──────────┬──────────────────┘
+           │
+           ▼
+┌─────────────────────────────┐
+│ Enriched Metadata           │
+│ • 27K unique products       │
+│ • 26.9K with images (98%)   │
+│ • Real categories           │
+│ • Load time: ~1 second      │
+└─────────────────────────────┘
+```
+
+### Category Extraction
+
+```
+metadata.json.gz record:
+{
+  'asin': 'B003L1ZYYW',
+  'title': 'Product Name',
+  'imUrl': 'http://amazon.com/...',
+  'categories': [
+    ['Electronics', 'Computers'],
+    ['Accessories', 'Cables']
+  ]
+}
+         ↓
+Extract first category: "Electronics"
+         ↓
+Store in metadata_images.csv
+         ↓
+Display in app: "Electronics"
+```
+
+---
+
+## 🖥️ Application Structure
+
+### File Organization
+
+```
+gui/app_enhanced.py (Main App)
+│
+├── Tab 1: Recommendations
+│   ├── load_metadata()
+│   │   ├── Load metadata.csv
+│   │   ├── Deduplicate
+│   │   ├── Merge with metadata_images.csv
+│   │   └── Extract categories
+│   │
+│   ├── load_models()
+│   │   ├── CF model (128MB)
+│   │   ├── CB model (34MB)
+│   │   └── Cold-start handler
+│   │
+│   └── show_recommendations_page()
+│       ├── User ID input
+│       ├── Generate recommendations
+│       ├── Enrich with metadata
+│       └── Display product cards
+│
+└── Tab 2: Search & Similar
+    ├── load_data()
+    │   ├── Same as load_metadata()
+    │   ├── Also load train.csv
+    │   └── Cache key: v5_with_categories
+    │
+    ├── Product-Based Mode
+    │   ├── Select product
+    │   ├── TF-IDF similarity
+    │   └── Show top 10 matches
+    │
+    ├── Category-Based Mode
+    │   ├── Select category
+    │   ├── Filter + rank by popularity
+    │   └── Show fixed 10 items
+    │
+    └── Cold-Start Mode
+        ├── Age/gender filters
+        ├── Demographic matching
+        └── Popular items for segment
+```
+
+---
+
+## ⚡ Performance Optimizations
+
+### Load Time Optimization (30min → 1sec)
+
+```
+BEFORE:
+├── load_models()
+│   ├── CF model loads metadata (2.2GB)  ❌
+│   ├── CB model loads metadata (2.2GB)  ❌
+│   └── Cold-start loads metadata (2.2GB) ❌
+│   Total: 6.6GB loaded, 30+ minutes
+│
+AFTER:
+├── load_metadata() [GUI]
+│   ├── Load once (2.2GB)  ✓
+│   ├── Deduplicate (4.7M → 27K)  ✓
+│   ├── Cache with @st.cache_data  ✓
+│   └── Merge with images CSV  ✓
+│   Total: 2.2GB loaded once, ~1 second
+│
+├── load_models()
+│   ├── CF model (no metadata)  ✓
+│   ├── CB model (no metadata)  ✓
+│   └── Cold-start (no metadata)  ✓
+│   Models receive metadata from GUI
+```
+
+### Caching Strategy
+
+```
+@st.cache_data(show_spinner=False)
+def load_data(_force_refresh='v5_with_categories'):
+    # _force_refresh acts as cache key
+    # Change version to force reload
+    # v1: basic
+    # v2: with ratings_df
+    # v3: with images from ratings
+    # v4: comprehensive images
+    # v5: with categories from metadata.json.gz
+    
+    return metadata, train_df
+```
+
+### Image Coverage Evolution
+
+```
+Stage 1: No images (0%)
+  ↓ Added placeholder.com URLs
+Stage 2: Emoji icons (100% fallback)
+  ↓ Merged with ratings_df.csv
+Stage 3: 3,451 images (12.5%)
+  ↓ Extracted metadata.json.gz
+Stage 4: 26,900+ images (98.2%) ✓
+```
 UserM    [ -     5     -    ...   -   ]
 
               ↓ Matrix Factorization ↓
@@ -498,13 +590,13 @@ Precision@10 Comparison
 │ NDCG@10             │   0.489      │   0.634       │
 │ F1-Score            │   0.203      │   0.342       │
 │ Hit Rate@10         │   72.1%      │   83.5%       │
-├─────────────────────┼──────────────┼───────────────┤
-│ COLD-START EFFECT   │              │               │
-├─────────────────────┼──────────────┼───────────────┤
-│ New User (%)        │   81.2%      │   86.7%       │
-│ New Item (%)        │   78.5%      │   84.3%       │
-│ Both New (%)        │   75.3%      │   81.9%       │
-└─────────────────────┴──────────────┴───────────────┘
+├─────────────────────┴──────────────────────┤
+│ COLD-START EFFECT   │                        │
+├─────────────────────┼──────────────────────┤
+│ New User (%)        │   81.2%              │
+│ New Item (%)        │   78.5%              │
+│ Both New (%)        │   75.3%              │
+└─────────────────────┴──────────────────────┘
 ```
 
 ---
@@ -613,12 +705,12 @@ Insight: Content dominates in sparse data;
 ┌────────────────────────────────────────────────────────────┐
 │ 📊 Exploratory Data Analysis                                │
 ├────────────────────────────────────────────────────────────┤
-│ Dataset: Books (98.50% sparsity)                  [Switch]  │
+│ Dataset: Electronics (99.85% sparsity)                         │
 │                                                             │
 │ ┌─────────────────────────────────────────────────────┐   │
 │ │ Dataset Statistics                                   │   │
-│ │ • Users: 50,234        • Avg Rating: 4.15           │   │
-│ │ • Items: 19,876        • Interactions: 487,293      │   │
+│ │ • Users: 15,747        • Avg Rating: 4.08           │   │
+│ │ • Items: 2,522         • Interactions: 59,205      │   │
 │ └─────────────────────────────────────────────────────┘   │
 │                                                             │
 │ ┌─────────────────────────────────────────────────────┐   │

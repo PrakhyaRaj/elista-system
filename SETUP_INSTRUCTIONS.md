@@ -1,7 +1,7 @@
-# 🚀 Elista Recommendation System - Complete Setup & Execution Guide
+# 🚀 Elista Recommendation System - Quick Setup Guide
 
 ## Quick Navigation
-- [Prerequisites](#prerequisites) → [Environment Setup](#environment-setup) → [Dataset Download](#dataset-download) → [Execution Paths](#execution-paths) → [Troubleshooting](#troubleshooting)
+- [Prerequisites](#prerequisites) → [Environment Setup](#environment-setup) → [Launch App](#launch-app) → [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -24,21 +24,21 @@ python --version  # Should show 3.8.x or higher
 
 ### Step 1: Navigate to Project Directory
 ```powershell
-cd "..\elista-intelligent-e-commerce-recommendation-system"
+cd "elista-system"
 ```
 
-### Step 2: Create Virtual Environment
-```powershell
-# Create virtual environment
-python -m venv elista
+### Step 2: Activate Virtual Environment
 
-# Activate (Windows PowerShell)
+**Virtual environment already exists!** Just activate it:
+
+```powershell
+# Windows PowerShell
 .\elista\Scripts\Activate.ps1
 
-# Activate (Windows CMD)
+# Windows CMD
 elista\Scripts\activate.bat
 
-# Activate (macOS/Linux)
+# macOS/Linux
 source elista/bin/activate
 ```
 
@@ -49,117 +49,202 @@ source elista/bin/activate
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### Step 3: Install Dependencies
+### Step 3: Verify Installation (Optional)
 ```powershell
-# Upgrade pip
-python -m pip install --upgrade pip
-
-# Install all packages (5-10 minutes)
-pip install -r requirements.txt
-```
-
-**Verify Installation**:
-```powershell
-python -c "import surprise, torch, streamlit, sklearn; print('✅ All packages installed')"
+python -c "import streamlit, pandas, surprise; print('✅ All packages installed')"
 ```
 
 ---
 
-## Dataset Download
+## Launch App
 
-### Electronics Dataset
-Should already exist at `data/raw/Electronics.csv`
+### Run the Application
 
-**Verify**:
 ```powershell
-# Windows
-Test-Path "data\raw\Electronics.csv"
-
-# macOS/Linux
-ls data/raw/Electronics.csv
+# Make sure virtual environment is activated first!
+streamlit run gui/app_enhanced.py
 ```
 
-### Books Dataset (Optional but Recommended)
-**When to download**: Before training, for dataset comparison
+**Expected**: Browser opens automatically to `http://localhost:8501`
 
-**How to download**:
-```powershell
-python scripts\download_books_dataset.py
-```
-
-**Duration**: 10-20 minutes (2.23 GB download)  
-**Output**: `data/raw/Books.csv`
+**If browser doesn't open**: Manually navigate to `http://localhost:8501`
 
 ---
 
-## Execution Paths
+## Using the Application
 
-### 🎯 Choose Your Path
+### Recommendations Tab
+1. Enter a User ID (e.g., `A2SUAM1J3GNN3B`)
+2. Adjust slider for number of recommendations (5-20)
+3. Click "Get Recommendations"
+4. View products with images, ratings, and categories
 
-#### **Path A: Full Pipeline (Recommended for Production)**
-Best for: Quick setup, automated training, production use  
-**Total Time**: ~30-40 minutes per dataset
+### Search & Similar Items Tab
 
-#### **Path B: Interactive Notebooks (Recommended for Learning)**
-Best for: Understanding the system, experimentation, analysis  
-**Total Time**: ~60-90 minutes per dataset
+**Product-Based**:
+- Select or type a product name
+- Get 10 similar products
+- See similarity percentages
+
+**Category-Based**:
+- Choose category (Books, Electronics, Clothing, etc.)
+- Browse 10 popular products
+- Fixed at 10 items per category
+
+**Cold-Start**:
+- For new users
+- Filter by age and gender
+- Get demographic-based recommendations
 
 ---
 
-## Path A: Automated Pipeline Execution
+## Data Files
 
-### When to Use
-- ✅ You want quick end-to-end training
-- ✅ You don't need to see intermediate steps
-- ✅ You're deploying to production
-- ✅ You want reproducible results
+### Already Included
+- ✅ `data/processed/metadata.csv` - Product metadata (27K unique)
+- ✅ `data/processed/train.csv` - Training interactions (802K)
+- ✅ `data/processed/test.csv` - Test split
+- ✅ `models/saved_models/electronics/` - Pre-trained models
 
-### What It Does
-Automatically runs: Data Preprocessing → Feature Engineering → Model Training → Evaluation → Save Models
+### Optional: Re-extract Metadata
+If you want to regenerate metadata with images from raw source:
 
-### How to Run
-
-**1. Train on Electronics Dataset** (25-40 minutes)
 ```powershell
-python run_pipeline.py --dataset electronics
+python scripts/extract_metadata_images.py
 ```
 
-**2. Train on Books Dataset** (30-50 minutes)
+**Takes**: ~2 minutes  
+**Creates**: `data/processed/metadata_images.csv` (1.15GB)  
+**Coverage**: 9.4M products, 98.2% with images
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+#### 1. ModuleNotFoundError: No module named 'surprise'
 ```powershell
-python run_pipeline.py --dataset books
+pip install scikit-surprise
 ```
 
-**3. Use Default from Config** (uses `active_dataset` in config.yaml)
+#### 2. Streamlit won't start
 ```powershell
-python run_pipeline.py
+# Check if port 8501 is in use
+netstat -an | findstr 8501
+
+# Kill existing streamlit processes (Windows)
+Get-Process | Where-Object {$_.ProcessName -eq 'streamlit'} | Stop-Process -Force
+
+# Run again
+streamlit run gui/app_enhanced.py
 ```
 
-### Expected Output
+#### 3. Virtual Environment Activation Fails
+```powershell
+# Windows PowerShell execution policy fix
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
+# Then try activating again
+.\elista\Scripts\Activate.ps1
 ```
-📊 Dataset: Amazon Electronics
-   Description: High sparsity, challenging cold-start
-   Expected Performance: 28% Precision@10
 
-Stage 1/5: Data Preprocessing... ✅ (5 min)
-   - Loaded 1,689,188 interactions
-   - Filtered to 150,000 train + 37,500 test samples
+#### 4. "KeyError: 'title'" or Missing Columns
+Clear Streamlit cache and restart:
+```powershell
+# Stop the app (Ctrl+C)
+# Clear cache
+streamlit cache clear
 
-Stage 2/5: Feature Engineering... ✅ (5 min)
-   - User features: (10,000, 15)
-   - Item features: (5,000, 20)
+# Run again
+streamlit run gui/app_enhanced.py
+```
 
-Stage 3/5: Model Training... ✅ (15-30 min)
-   - SVD++ trained (RMSE: 0.85)
-   - TF-IDF trained (1000 features)
-   - Visual model fallback (no images)
+#### 5. Images Not Loading
+Check if metadata_images.csv exists:
+```powershell
+Test-Path "data\processed\metadata_images.csv"
+```
 
-Stage 4/5: Ensemble Optimization... ✅ (2 min)
-   - Optimal weights: CF=40%, CB=35%, VS=25%
+If not found, extract it:
+```powershell
+python scripts/extract_metadata_images.py
+```
 
-Stage 5/5: Evaluation... ✅ (3 min)
-   - Precision@10: 0.2847
-   - Recall@10: 0.1523
+#### 6. Slow Loading (~30 seconds)
+This is normal on first run. Subsequent runs should be ~1 second due to caching.
+
+---
+
+## Performance Tips
+
+### Faster Loading
+- Keep metadata_images.csv in `data/processed/`
+- Don't modify CSV files (breaks cache)
+- Use SSD for data storage if possible
+
+### Memory Usage
+- App uses ~2-3GB RAM normally
+- Peak usage during model loading: ~4GB
+- Close other applications if experiencing slowness
+
+---
+
+## File Locations
+
+### Essential Files
+```
+data/processed/
+├── metadata.csv           (Required - 4.7M rows)
+├── metadata_images.csv    (Required - 9.4M products, 98% images)
+├── train.csv              (Required - 802K samples)
+└── test.csv               (Required - test split)
+
+models/saved_models/electronics/
+├── collaborative_model.pkl  (Required - 128MB)
+└── content_model.pkl        (Required - 34MB)
+
+data/raw/
+├── Electronics_5.json.gz    (Optional - source reviews)
+└── metadata.json.gz         (Optional - source metadata)
+```
+
+### Generated Files (Optional)
+```
+data/intermediate/
+├── interaction_matrix.npz   (Auto-generated if missing)
+└── *_features.csv           (Auto-generated if missing)
+```
+
+---
+
+## Next Steps
+
+### After Setup
+1. ✅ Launch app: `streamlit run gui/app_enhanced.py`
+2. ✅ Try Recommendations tab with User ID: `A2SUAM1J3GNN3B`
+3. ✅ Explore Search & Similar tab
+4. ✅ Test Cold-Start recommendations
+
+### Optional Enhancements
+- Extract metadata for even more products: `python scripts/extract_metadata_images.py`
+- Generate synthetic data to reduce sparsity: `python scripts/augment_dataset.py`
+
+---
+
+## Support
+
+### Need Help?
+1. Check this guide's [Troubleshooting](#troubleshooting) section
+2. Review error messages carefully
+3. Check [README.md](README.md) for architecture details
+4. See [VISUAL_GUIDE.md](VISUAL_GUIDE.md) for system diagrams
+
+### Performance Benchmarks
+- **Load Time**: ~1 second (after first run)
+- **Recommendation Generation**: <500ms
+- **Image Coverage**: 98.2%
+- **Total Products**: 27,332 unique items
    - Coverage: 0.6234
 
 ✨ Complete! Results saved to: results/

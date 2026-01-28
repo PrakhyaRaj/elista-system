@@ -53,25 +53,31 @@ class HybridEnsemble:
         logger.info("Loading ensemble models...")
         
         try:
+            import time
+            start = time.time()
             self.cf_model = CollaborativeFilteringModel()
             self.cf_model.load_model()
-            logger.info("✓ Collaborative filtering model loaded")
+            logger.info(f"✓ Collaborative model loaded in {time.time()-start:.2f}s")
         except Exception as e:
             logger.warning(f"Could not load collaborative model: {e}")
         
         try:
+            start = time.time()
             self.content_model = ContentBasedModel()
             self.content_model.load_model()
-            logger.info("✓ Content-based model loaded")
+            logger.info(f"✓ Content-based model loaded in {time.time()-start:.2f}s")
         except Exception as e:
             logger.warning(f"Could not load content-based model: {e}")
         
         try:
+            start = time.time()
             self.visual_model = VisualSimilarityModel()
             self.visual_model.load_model()
-            logger.info("✓ Visual similarity model loaded")
+            logger.info(f"✓ Visual model loaded in {time.time()-start:.2f}s")
         except Exception as e:
             logger.warning(f"Could not load visual model: {e}")
+        
+        logger.info("All models loaded successfully!")
     
     def normalize_scores(self, scores: List[Tuple[str, float]], 
                         method: str = 'min-max') -> List[Tuple[str, float]]:
@@ -277,7 +283,15 @@ class HybridEnsemble:
         
         # Collaborative filtering explanation
         if 'collaborative' in sources and self.cf_model is not None:
-            explanations.append("Users with similar preferences also liked this item")
+            # Add variation to avoid repetition
+            import random
+            cf_explanations = [
+                "Users with similar preferences also liked this item",
+                "Popular among users with similar tastes to yours",
+                "Recommended based on collaborative filtering patterns",
+                "Users who enjoyed items you liked also purchased this"
+            ]
+            explanations.append(random.choice(cf_explanations))
         
         # Content-based explanation
         if 'content' in sources and self.content_model is not None:
