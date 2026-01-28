@@ -1,0 +1,166 @@
+# Elista E-Commerce Recommendation System Configuration
+
+# Data Paths
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  intermediate_dir: "data/intermediate"
+  images_dir: "data/raw/images"
+  
+  # Active dataset selection
+  active_dataset: "electronics"  # Options: "electronics" or "books"
+  
+  # Dataset configurations
+  datasets:
+    electronics:
+      reviews_file: "Electronics.csv"
+      metadata_file: "Electronics_5.json.gz"
+      category: "Electronics"
+      description: "Amazon Electronics Reviews"
+      expected_sparsity: 99.85
+      min_user_interactions: 15
+      min_item_interactions: 10
+      advantages:
+        - "Domain-specific to electronics/tech products"
+        - "Matches original project scope"
+        - "Good for visual similarity (product images)"
+        - "Real-world sparsity challenges"
+      disadvantages:
+        - "Very high sparsity (99.85%)"
+        - "Lower precision metrics (<10%)"
+        - "Limited metadata in some products"
+      expected_metrics:
+        precision_at_10: "20-35"
+        recall_at_10: "10-20"
+        ndcg_at_10: "0.40-0.55"
+        hit_rate_at_10: "70-85"
+    
+    books:
+      reviews_file: "Books.csv"
+      metadata_file: "Books_5.json.gz"
+      category: "Books"
+      description: "Amazon Books Reviews"
+      expected_sparsity: 98.5
+      min_user_interactions: 20
+      min_item_interactions: 50
+      advantages:
+        - "Much denser interactions (98.5% sparsity)"
+        - "Higher precision metrics (40-55%)"
+        - "Rich text metadata (titles, descriptions)"
+        - "Better for content-based filtering"
+        - "Proven research benchmarks"
+      disadvantages:
+        - "Less visual features (book covers)"
+        - "Different domain from electronics"
+        - "Larger dataset size (~2GB)"
+        - "Longer processing time"
+      expected_metrics:
+        precision_at_10: "40-55"
+        recall_at_10: "20-30"
+        ndcg_at_10: "0.55-0.70"
+        hit_rate_at_10: "70-85"
+
+# Model Paths
+models:
+  save_dir: "models/saved_models"
+  ensemble_weights: "models/ensemble_weights.json"
+  collaborative_model: "models/saved_models/collaborative_model.pkl"
+  content_model: "models/saved_models/content_model.pkl"
+  visual_model: "models/saved_models/visual_model.pkl"
+
+# Data Preprocessing
+preprocessing:
+  sample_size: null  # Use ALL data (20M+ reviews) for maximum performance
+  min_user_interactions: 15  # Optimal from Strategy 4 analysis
+  min_item_interactions: 10  # Optimal from Strategy 4 analysis
+  train_test_split: 0.8
+  validation_split: 0.1  # Add validation set for hyperparameter tuning
+  random_seed: 42
+  remove_duplicates: true
+  time_aware: true  # Enable temporal features
+
+# Feature Engineering
+features:
+  text_max_features: 5000
+  text_ngram_range: [1, 2]
+  image_embedding_size: 512
+  resnet_model: "resnet50"
+  use_pretrained: true
+
+# Collaborative Filtering
+collaborative:
+  algorithm: "SVDpp"  # SVD++ for better performance (includes implicit feedback)
+  n_factors: 200  # Increased for 1M+ interactions
+  n_epochs: 40  # More epochs for convergence
+  lr_all: 0.003  # Lower learning rate for stability
+  reg_all: 0.015  # Reduced regularization
+  init_mean: 0
+  init_std_dev: 0.1
+  # Neural Collaborative Filtering (optional advanced model)
+  use_neural_cf: true
+  neural_layers: [256, 128, 64, 32]
+  dropout: 0.2
+  batch_size: 1024
+
+# Content-Based Filtering
+content_based:
+  similarity_metric: "cosine"
+  top_k_items: 200  # Increased for better candidate pool
+  text_weight: 0.5
+  category_weight: 0.3
+  popularity_weight: 0.2  # Add popularity signal
+  use_metadata: true  # Use all available metadata
+  use_embeddings: true  # Use pre-trained embeddings
+
+# Visual Similarity
+visual:
+  similarity_metric: "cosine"
+  top_k_items: 50
+  batch_size: 32
+
+# Hybrid Ensemble
+ensemble:
+  # Optimized weights based on 99.92% sparsity
+  collaborative_weight: 0.40
+  content_weight: 0.35
+  visual_weight: 0.25
+  normalization: "min-max"
+  diversity_factor: 0.25  # Increased diversity
+  min_recommendations: 10
+  use_stacking: true  # Meta-learning ensemble
+  reranking_strategy: "mmr"  # Maximum Marginal Relevance
+  mmr_lambda: 0.7
+  use_time_decay: true  # Temporal importance
+  time_decay_factor: 0.95
+
+# Cold-Start Handling
+cold_start:
+  new_user_strategy: "popularity"  # popularity, demographic, category
+  new_item_strategy: "content"  # content, category, hybrid
+  popularity_window_days: 30
+  min_interactions_threshold: 3
+
+# Evaluation
+evaluation:
+  metrics: ["precision", "recall", "ndcg", "f1"]
+  k_values: [5, 10, 20]
+  cross_validation_folds: 5
+
+# Explainability
+explainability:
+  enable: true
+  max_reasons: 3
+  confidence_threshold: 0.5
+
+# GUI Settings
+gui:
+  title: "Elista E-Commerce Recommendation System"
+  page_icon: "🛒"
+  layout: "wide"
+  recommendations_per_page: 10
+  enable_feedback: true
+
+# Logging
+logging:
+  level: "INFO"
+  file: "logs/system.log"

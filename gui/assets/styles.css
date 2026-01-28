@@ -1,0 +1,105 @@
+/* Custom CSS for Elista Recommendation System GUI */
+
+/* Main container styling */
+.main {
+    background-color: #f5f5f5;
+}
+
+/* Header styling */
+.main-header {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #1f77b4;
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 1rem;
+}
+
+/* Recommendation card styling */
+.recommendation-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.recommendation-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+/* Score badge */
+.score-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+/* Explanation text */
+.explanation-text {
+    color: #555;
+    font-style: italic;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background-color: #f9f9f9;
+    border-left: 3px solid #1f77b4;
+}
+
+/* Button styling */
+.stButton > button {
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.stButton > button:hover {
+    transform: scale(1.05);
+}
+
+/* Metric cards */
+.css-1r6slb0 {
+    background-color: white;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Sidebar styling */
+.css-1d391kg {
+    background-color: #f8f9fa;
+}
+
+/* Success message */
+.element-container .stSuccess {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+/* Info message */
+.element-container .stInfo {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+
+/* Warning message */
+.element-container .stWarning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+/* Error message */
+.element-container .stError {
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+}
