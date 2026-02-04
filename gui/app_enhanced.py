@@ -1083,8 +1083,8 @@ def show_performance_page(config, selected_dataset):
         with col1:
             st.markdown("##### 🎯 Precision/Recall Trade-off")
             
-            # Show P/R at different k values if available
-            k_values = [5, 10, 20]
+            # Show P/R at K=10 only
+            k_values = [10]
             pr_data = []
             for k in k_values:
                 prec_k = ensemble_metrics.get(f'precision@{k}', 0) * 100
@@ -1273,11 +1273,6 @@ def show_performance_page(config, selected_dataset):
                 f"{ensemble_metrics.get('diversity', 0):.4f}",
                 f"{ensemble_metrics.get('novelty', 0):.4f}",
                 f"{ensemble_metrics.get('serendipity', 0):.4f}"
-            ],
-            'Typical Good Value': [
-                '7.5%', '3.5%', '0.092', '4.7%', '31.5%', '7.4%',
-                '<0.85', '<1.10',
-                '55%', '0.71', '0.38', '0.265'
             ]
         })
         
@@ -1510,7 +1505,8 @@ def show_search_page(ensemble, config, selected_dataset):
                                 display_product_card(
                                     item_id, metadata, score=score,
                                     reason=reason,
-                                    rank=i
+                                    rank=i,
+                                    score_type='similarity'
                                 )
                         else:
                             st.warning("No similar products found")
@@ -1544,8 +1540,10 @@ def show_search_page(ensemble, config, selected_dataset):
                                 item_details = details[details['item_id'] == item_id].iloc[0]
                                 display_product_card(
                                     item_id, metadata, score=score,
-                                    reason=f"⭐ {item_details['avg_rating']:.2f} rating | 📊 {int(item_details['review_count'])} reviews",
-                                    rank=i
+                                    reason=f"📊 {int(item_details['review_count'])} reviews",
+                                    rank=i,
+                                    avg_rating=item_details['avg_rating'],
+                                    score_type='category'
                                 )
                         else:
                             st.warning(f"No products found in {category}")
@@ -1567,20 +1565,23 @@ def show_search_page(ensemble, config, selected_dataset):
             min_rating = st.slider("Min rating (demographic):", 0.0, 5.0, 3.5, 0.5)
         
         with col2:
-            st.markdown("##### ⚙️ Scoring Weights")
+            st.markdown("##### ⚙️ Settings")
             n_recs = st.slider("Number of products:", 5, 30, 10)
-            popularity_weight = st.slider("Popularity weight:", 0.0, 1.0, 0.6, 0.1)
-            rating_weight = 1.0 - popularity_weight
-            st.write(f"Rating weight: {rating_weight:.1f}")
+            # Fixed weights: 60% popularity, 40% rating
+            popularity_weight = 0.6
+            rating_weight = 0.4
         
         if st.button("Get Popular Products", type="primary"):
             with st.spinner("Finding popular products with demographics..."):
                 try:
+                    # Use the user-selected filters
                     items, strategy, details = popular_recommend(
                         train_df, metadata, n_recs, 
                         category if category != 'All' else None,
-                        min_reviews, min_rating,
-                        popularity_weight, rating_weight
+                        min_reviews=min_reviews,
+                        min_rating=min_rating,
+                        popularity_weight=popularity_weight,
+                        rating_weight=rating_weight
                     )
                     
                     if items:
@@ -1592,7 +1593,9 @@ def show_search_page(ensemble, config, selected_dataset):
                             display_product_card(
                                 item_id, metadata, score=score,
                                 reason=reason,
-                                rank=i
+                                rank=i,
+                                score_type='demographic',
+                                show_rating=False
                             )
                     else:
                         st.warning("No products match your criteria")
