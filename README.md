@@ -768,9 +768,6 @@ This project is licensed under the MIT License - see LICENSE file for details.
 ## 📞 Contact
 
 **Project**: Elista AI E-Commerce Recommendation System  
-**Author**: [Your Name]  
-**Email**: [Your Email]  
-**GitHub**: [Repository Link]
 
 ---
 
