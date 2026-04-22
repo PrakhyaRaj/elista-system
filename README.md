@@ -759,6 +759,15 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ---
 
+<<<<<<< HEAD
+=======
+## 📞 Contact
+
+**Project**: Elista AI E-Commerce Recommendation System  
+
+---
+
+>>>>>>> 7a7ac65dbca17157a188f558c7d9f3b41177e21f
 ## 🎯 Project Status
 
 ✅ **Complete Features:**
