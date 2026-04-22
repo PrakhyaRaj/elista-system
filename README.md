@@ -195,7 +195,7 @@ The GUI will open at `http://localhost:8501`
 
 4. **Verify installation**
    ```bash
-   python -c "import streamlit, pandas, surprise; print('✓ Ready to run!')"
+   python -c "import streamlit, pandas; from surprise import SVD; print('✓ Ready to run!')"
    ```
 
 ### Troubleshooting Installation
@@ -432,7 +432,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## �🙏 Acknowledgments
+## 🙏 Acknowledgments
 
 - **Dataset**: Amazon Product Reviews (McAuley et al.)
 - **Streamlit**: Amazing web app framework
@@ -759,15 +759,6 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ---
 
-<<<<<<< HEAD
-=======
-## 📞 Contact
-
-**Project**: Elista AI E-Commerce Recommendation System  
-
----
-
->>>>>>> 7a7ac65dbca17157a188f558c7d9f3b41177e21f
 ## 🎯 Project Status
 
 ✅ **Complete Features:**
