@@ -432,7 +432,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 🙏 Acknowledgments
+## �🙏 Acknowledgments
 
 - **Dataset**: Amazon Product Reviews (McAuley et al.)
 - **Streamlit**: Amazing web app framework
@@ -656,12 +656,6 @@ This project is licensed under the **MIT License** - see LICENSE file for detail
 
 **Project**: Elista AI Recommendation System  
 **Version**: 2.0  
-**Last Updated**: January 2026
-
-For questions, issues, or contributions:
-- Open an issue on GitHub
-- Submit a pull request
-- Contact: [Your email/contact]
 
 ---
 
@@ -765,15 +759,6 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ---
 
-## 📞 Contact
-
-**Project**: Elista AI E-Commerce Recommendation System  
-**Author**: [Your Name]  
-**Email**: [Your Email]  
-**GitHub**: [Repository Link]
-
----
-
 ## 🎯 Project Status
 
 ✅ **Complete Features:**
@@ -807,5 +792,3 @@ See [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) for technical details
 MIT License - See LICENSE file
 
 ---
-
-**Made with ❤️ for better e-commerce recommendations**

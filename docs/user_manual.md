@@ -31,18 +31,18 @@ Welcome to the Elista E-Commerce Recommendation System! This intelligent platfor
 
 1. **Download the System**
    ```bash
-   cd elista-intelligent-e-commerce-recommendation-system
+   cd elista-system
    ```
 
 2. **Create Virtual Environment**
    ```bash
-   python -m venv venv
+   python -m venv elista
    
    # Windows
-   venv\Scripts\activate
+   elista\Scripts\activate
    
    # Linux/Mac
-   source venv/bin/activate
+   source elista/bin/activate
    ```
 
 3. **Install Dependencies**
