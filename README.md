@@ -696,10 +696,6 @@ jupyter notebook
 
 <div align="center">
 
-**⭐ Star this repository if you find it helpful!**
-
-**Made with ❤️ for the recommendation systems community**
-
 </div>
 
 ### Accuracy Improvements
